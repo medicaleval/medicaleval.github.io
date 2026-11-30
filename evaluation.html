@@ -300,6 +300,19 @@
   .instr-level-row{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;}
   .modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;position:sticky;bottom:0;background:#fff;padding-top:10px;}
 
+  .eq-list{margin-top:8px;}
+  .eq-item,.eqd-item{border:1px solid #dbe4e6;border-radius:12px;padding:10px;margin-bottom:8px;background:#fbfdfd;}
+  .eq-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:14px;}
+  .eq-fields{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;align-items:end;}
+  .eq-f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted,#5B6472);min-width:0;}
+  .eq-f input,.eq-f textarea{width:100%;box-sizing:border-box;}
+  .eq-seg{display:flex;gap:4px;}
+  .eq-seg-btn{flex:1;border:1.5px solid #cfdcdf;background:#fff;border-radius:9px;padding:8px 4px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:#45545a;}
+  .eq-seg-btn.on-ok{background:#e3f5ea;border-color:#2e9b5f;color:#1d6b40;}
+  .eq-seg-btn.on-bad{background:#fdeaea;border-color:#c0392b;color:#9b2a1f;}
+  .eq-det-btn{padding:6px 10px;font-size:11.5px;white-space:nowrap;}
+  .eqd-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .eqd-wide{grid-column:1 / -1;}
   .print-only-text{display:none;word-wrap:break-word;font-size:12.5px;line-height:1.8;border:1px solid #cbd5d8;border-radius:8px;padding:8px 10px;margin-top:4px;}
   .print-only-text .rt-h{font-weight:800;color:#0E4F55;font-size:13.5px;margin:10px 0 4px;}
   .print-only-text .rt-h:first-child{margin-top:0;}
@@ -1942,26 +1955,26 @@ function renderEquipmentDetailsModal(){
   const deviceLabel = key.startsWith('extra:')
     ? ((response.equipExtra||[])[parseInt(key.slice(6),10)]||{}).label || 'جهاز مُضاف'
     : key;
-  const fieldNames = ['brand','model','serial','faultDate','maintDate'];
-  const fieldLabels = ['الماركة','الموديل','رقم السيريال','تاريخ العطل','تاريخ آخر مذكرة صيانة'];
+  const fieldNames = ['brand','model','serial','faultDate','maintDate','note'];
+  const fieldLabels = ['الماركة','الموديل','رقم السيريال','تاريخ العطل','تاريخ آخر مذكرة صيانة','ملاحظات (سبب العطل، الإجراء المتخذ…)'];
   const rowsHtml = rows.map((r,ri)=>`
-    <div class="equipment-row" style="display:grid;grid-template-columns:110px 90px 90px 100px 130px 140px 26px;min-width:686px;gap:8px;align-items:center;margin-bottom:8px;">
-      <span style="font-size:12px;font-weight:700;">${esc(deviceLabel)}</span>
+    <div class="eqd-item">
+      <div class="eq-head"><b>${esc(deviceLabel)} — جهاز ${ri+1}</b>
+        <button class="secondary-btn no-print" style="padding:2px 8px;font-size:12px;" data-action="removeEquipmentDetailRow" data-idx="${idx}" data-key="${esc(key)}" data-ri="${ri}" title="حذف">✕</button></div>
+      <div class="eqd-grid">
       ${fieldNames.map((fn,fi)=>{
         const isDate = fn==='faultDate' || fn==='maintDate';
-        return `<input class="field-input" type="${isDate?'date':'text'}" style="font-size:12px;" placeholder="${esc(fieldLabels[fi])}" value="${esc(r[fn]||'')}" oninput="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'${fn}',this.value)" />`;
+        if(fn==='note') return `<label class="eq-f eqd-wide"><span>${esc(fieldLabels[fi])}</span><textarea class="field-input auto-grow" rows="2" style="font-size:13px;" oninput="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'note',this.value); autoGrowTextarea(this);">${esc(r.note||'')}</textarea></label>`;
+        return `<label class="eq-f"><span>${esc(fieldLabels[fi])}</span><input class="field-input" type="${isDate?'date':'text'}" style="font-size:13px;" value="${esc(r[fn]||'')}" oninput="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'${fn}',this.value)" /></label>`;
       }).join("")}
-      <button class="secondary-btn no-print" style="padding:2px 6px;font-size:11px;" data-action="removeEquipmentDetailRow" data-idx="${idx}" data-key="${esc(key)}" data-ri="${ri}" title="حذف">✕</button>
+      </div>
     </div>`).join("");
   return `
   <div class="modal-overlay" data-action="dismissEquipmentDetailsBackdrop">
     <div class="modal-box ref-table-modal-box">
       <div class="modal-title brand">تفاصيل الأجهزة — ${esc(deviceLabel)}</div>
       <div class="note-label" style="margin-top:4px;"><span class="note-tag">جدول</span> الأجهزة المعطلة</div>
-      <div class="equipment-scroll-wrap">
-        <div class="equipment-row" style="display:grid;grid-template-columns:110px 90px 90px 100px 130px 140px 26px;min-width:686px;gap:8px;margin:8px 0 4px;font-size:11px;color:var(--muted,#5B6472);">
-          <span>اسم الجهاز</span>${fieldLabels.map(fl=>`<span>${esc(fl)}</span>`).join("")}<span></span>
-        </div>
+      <div class="eqd-list">
         ${rowsHtml || '<p class="p-tiny" style="margin:6px 0;">لسه مفيش أجهزة مُضافة — دوس "إضافة جهاز" تحت.</p>'}
       </div>
       <button class="secondary-btn no-print" style="margin-top:6px;" data-action="addEquipmentDetailRow" data-idx="${idx}" data-key="${esc(key)}">+ إضافة جهاز</button>
@@ -5856,23 +5869,21 @@ function renderShortageCard(idx, entry){
   const title = entry[2];
   const response = state.responses[idx] || {};
   const extra = response.shortageExtra || [];
-  const STATUS_OPTIONS = ['', 'متوفر', 'غير متوفر'];
   const rowsHtml = extra.map((ex,ei)=>`
-    <div class="shortage-row" style="display:grid;grid-template-columns:1fr 90px 130px 26px;gap:8px;align-items:center;margin-bottom:8px;">
-      <input class="field-input" style="font-size:13px;" placeholder="اسم الصنف (دواء/مستلزم)" value="${esc(ex.label||'')}" oninput="onShortageExtraField('${idx}',${ei},'label',this.value)" />
-      <input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="الكمية" value="${esc(ex.qty||"")}" oninput="onShortageExtraField('${idx}',${ei},'qty',this.value)" />
-      <select class="field-input" style="font-size:12px;padding:6px 8px;" onchange="onShortageExtraField('${idx}',${ei},'status', this.value)">
-        ${STATUS_OPTIONS.map(opt=>`<option value="${esc(opt)}" ${(ex.status||"")===opt?'selected':''}>${opt||'اختر الحالة...'}</option>`).join("")}
-      </select>
-      <button class="secondary-btn no-print" style="padding:2px 6px;font-size:11px;" data-action="removeShortageExtra" data-idx="${idx}" data-ei="${ei}" title="حذف">✕</button>
+    <div class="eq-item">
+      <div class="eq-head">
+        <input class="field-input shortage-name" style="font-size:13px;flex:1;" placeholder="اسم الصنف (دواء/مستلزم)" value="${esc(ex.label||'')}" oninput="onShortageExtraField('${idx}',${ei},'label',this.value)" />
+        <button class="secondary-btn no-print" style="padding:2px 8px;font-size:12px;" data-action="removeShortageExtra" data-idx="${idx}" data-ei="${ei}" title="حذف">✕</button>
+      </div>
+      <div class="eq-fields" style="grid-template-columns:1fr 1.6fr;">
+        <label class="eq-f"><span>الكمية</span><input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(ex.qty||"")}" oninput="onShortageExtraField('${idx}',${ei},'qty',this.value)" /></label>
+        <div class="eq-f"><span>الحالة</span><div class="eq-seg">${[['متوفر','✔ متوفر'],['غير متوفر','✖ غير متوفر']].map(([v,t])=>`<button type="button" class="eq-seg-btn ${(ex.status||'')===v?(v==='غير متوفر'?'on-bad':'on-ok'):''}" data-v="${v}" onclick="eqSegClick(this, v=>onShortageExtraField('${idx}',${ei},'status', v))">${t}</button>`).join("")}</div></div>
+      </div>
     </div>`).join("");
   return `
   <div class="note-card">
     <div class="note-label"><span class="note-tag">بيانات</span> ${esc(title)}</div>
-    <div class="shortage-scroll-wrap">
-      ${extra.length? `<div class="shortage-row" style="display:grid;grid-template-columns:1fr 90px 130px 26px;gap:8px;margin:8px 0 4px;font-size:11px;color:var(--muted,#5B6472);">
-        <span>الصنف</span><span>الكمية</span><span>الحالة</span><span></span>
-      </div>` : ""}
+    <div class="eq-list">
       ${rowsHtml}
     </div>
     <button class="secondary-btn no-print" style="margin-top:6px;" data-action="addShortageExtra" data-idx="${idx}">+ إضافة صنف</button>
@@ -5888,6 +5899,7 @@ function addShortageExtra(idx){
   state.responses[idx] = {...cur, shortageExtra};
   scheduleSave();
   render();
+  try{ const ins=[...document.querySelectorAll('.shortage-name')].filter(x=>(x.getAttribute('oninput')||'').indexOf("'"+idx+"',"+(shortageExtra.length-1)+",")>=0); if(ins[0]) ins[0].focus(); }catch(e){}
 }
 function removeShortageExtra(idx, ei){
   const cur = state.responses[idx] || {};
@@ -6098,36 +6110,39 @@ function renderEquipmentCard(idx, entry){
   const detailsBtn = (key)=>{
     const rows = (deviceDetails[key] && deviceDetails[key].rows) || [];
     const label = rows.length ? `عرض التفاصيل (${rows.length})` : 'عرض التفاصيل';
-    return `<button class="secondary-btn no-print" style="padding:6px 4px;font-size:10px;line-height:1.3;white-space:normal;" data-action="openEquipmentDetails" data-idx="${idx}" data-key="${esc(key)}">${label}</button>`;
+    return `<button class="secondary-btn no-print eq-det-btn" data-action="openEquipmentDetails" data-idx="${idx}" data-key="${esc(key)}">${label}</button>`;
   };
+  const seg = (cur, onTpl)=>`<div class="eq-seg">${[['يعمل بكفاءة','✔ يعمل'],['معطل','✖ معطل']].map(([v,t])=>`<button type="button" class="eq-seg-btn ${cur===v?(v==='معطل'?'on-bad':'on-ok'):''}" data-v="${v}" onclick="${onTpl}">${t}</button>`).join("")}</div>`;
+  const fields = (countVal, totalVal, statusVal, onCount, onTotal, onSeg)=>`
+      <div class="eq-fields">
+        <label class="eq-f"><span>العدد</span><input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(countVal||"")}" oninput="${onCount}" /></label>
+        <div class="eq-f"><span>الحالة</span>${seg(statusVal||"", onSeg)}</div>
+        <label class="eq-f"><span>الإجمالي بالقسم</span><input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(totalVal||"")}" oninput="${onTotal}" /></label>
+      </div>`;
   const rowsHtml = items.map(label => `
-    <div class="equipment-row" style="display:grid;grid-template-columns:150px 60px 120px 80px 120px;min-width:560px;gap:8px;align-items:center;margin-bottom:8px;">
-      <span style="font-size:13px;">${esc(label)}</span>
-      <input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(counts[label]||"")}" oninput="onEquipmentCount('${idx}','${esc(label)}', this.value)" />
-      <select class="field-input" style="font-size:12px;padding:6px 8px;" onchange="onEquipmentStatus('${idx}','${esc(label)}', this.value)">
-        ${STATUS_OPTIONS.map(opt=>`<option value="${esc(opt)}" ${(statuses[label]||"")===opt?'selected':''}>${opt||'اختر الحالة...'}</option>`).join("")}
-      </select>
-      <input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(totals[label]||"")}" oninput="onEquipmentTotal('${idx}','${esc(label)}', this.value)" />
-      ${detailsBtn(label)}
+    <div class="eq-item">
+      <div class="eq-head"><b>${esc(label)}</b>${detailsBtn(label)}</div>
+      ${fields(counts[label], totals[label], statuses[label],
+        `onEquipmentCount('${idx}','${esc(label)}', this.value)`,
+        `onEquipmentTotal('${idx}','${esc(label)}', this.value)`,
+        `eqSegClick(this, v=>onEquipmentStatus('${idx}','${esc(label)}', v))`)}
     </div>`).join("");
   const extraHtml = extra.map((ex,ei)=>`
-    <div class="equipment-row" style="display:grid;grid-template-columns:150px 60px 120px 80px 120px 26px;min-width:586px;gap:8px;align-items:center;margin-bottom:8px;">
-      <input class="field-input" style="font-size:13px;" placeholder="اسم الجهاز" value="${esc(ex.label||'')}" oninput="onEquipmentExtraField('${idx}',${ei},'label',this.value)" />
-      <input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(ex.count||"")}" oninput="onEquipmentExtraField('${idx}',${ei},'count',this.value)" />
-      <select class="field-input" style="font-size:12px;padding:6px 8px;" onchange="onEquipmentExtraField('${idx}',${ei},'status', this.value)">
-        ${STATUS_OPTIONS.map(opt=>`<option value="${esc(opt)}" ${(ex.status||"")===opt?'selected':''}>${opt||'اختر الحالة...'}</option>`).join("")}
-      </select>
-      <input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(ex.total||"")}" oninput="onEquipmentExtraField('${idx}',${ei},'total',this.value)" />
-      ${detailsBtn('extra:'+ei)}
-      <button class="secondary-btn no-print" style="padding:2px 6px;font-size:11px;" data-action="removeEquipmentExtra" data-idx="${idx}" data-ei="${ei}" title="حذف">✕</button>
+    <div class="eq-item">
+      <div class="eq-head">
+        <input class="field-input" style="font-size:13px;flex:1;" placeholder="اسم الجهاز" value="${esc(ex.label||'')}" oninput="onEquipmentExtraField('${idx}',${ei},'label',this.value)" />
+        ${detailsBtn('extra:'+ei)}
+        <button class="secondary-btn no-print" style="padding:2px 8px;font-size:12px;" data-action="removeEquipmentExtra" data-idx="${idx}" data-ei="${ei}" title="حذف">✕</button>
+      </div>
+      ${fields(ex.count, ex.total, ex.status,
+        `onEquipmentExtraField('${idx}',${ei},'count',this.value)`,
+        `onEquipmentExtraField('${idx}',${ei},'total',this.value)`,
+        `eqSegClick(this, v=>onEquipmentExtraField('${idx}',${ei},'status', v))`)}
     </div>`).join("");
   return `
-  <details class="note-card">
+  <details class="note-card eq-card">
     <summary class="note-label" style="cursor:pointer;"><span class="note-tag">بيانات</span> ${esc(title)}</summary>
-    <div class="equipment-scroll-wrap">
-      <div class="equipment-row" style="display:grid;grid-template-columns:150px 60px 120px 80px 120px;min-width:560px;gap:8px;margin:8px 0 4px;font-size:11px;color:var(--muted,#5B6472);">
-        <span>الجهاز</span><span>العدد</span><span>الحالة</span><span>الإجمالي بالقسم</span><span>التفاصيل</span>
-      </div>
+    <div class="eq-list">
       ${rowsHtml}
       ${extraHtml}
     </div>
@@ -6137,6 +6152,14 @@ function renderEquipmentCard(idx, entry){
       إدراج في التقرير المطبوع
     </label>
   </details>`;
+}
+/* زرار الحالة (يعمل/معطل): ضغطة واحدة تختار، وضغطة تانية على نفس الزرار تلغي — من غير ما الصفحة تتعاد رسمها */
+function eqSegClick(btn, setter){
+  const wrap = btn.parentNode; const v = btn.getAttribute('data-v');
+  const isOn = btn.classList.contains('on-ok') || btn.classList.contains('on-bad');
+  wrap.querySelectorAll('.eq-seg-btn').forEach(b=>b.classList.remove('on-ok','on-bad'));
+  if(!isOn) btn.classList.add(v==='معطل'?'on-bad':'on-ok');
+  setter(isOn ? '' : v);
 }
 function onEquipmentTotal(idx, label, val){
   const cur = state.responses[idx] || {};
@@ -6162,6 +6185,7 @@ function addEquipmentExtra(idx){
   state.responses[idx] = {...cur, equipExtra};
   scheduleSave();
   render();
+  try{ const ins=[...document.querySelectorAll('.eq-head input')].filter(x=>(x.getAttribute('oninput')||'').indexOf("onEquipmentExtraField('"+idx+"',"+(equipExtra.length-1)+",")>=0); if(ins[0]) ins[0].focus(); }catch(e){}
 }
 function removeEquipmentExtra(idx, ei){
   const cur = state.responses[idx] || {};
@@ -6191,7 +6215,7 @@ function getEquipmentDetailsStore(cur, key){
 function onAddEquipmentDetailRow(idx, key){
   const cur = state.responses[idx] || {};
   const store = getEquipmentDetailsStore(cur, key);
-  const newStore = {...store, rows: [...store.rows, {brand:"",model:"",serial:"",faultDate:"",maintDate:""}]};
+  const newStore = {...store, rows: [...store.rows, {brand:"",model:"",serial:"",faultDate:"",maintDate:"",note:""}]};
   const deviceDetails = {...(cur.deviceDetails||{}), [key]: newStore};
   state.responses[idx] = {...cur, deviceDetails};
   scheduleSave();
@@ -6460,8 +6484,17 @@ function renderReport(){
           if(ex.label||ex.count||ex.status||ex.total) rows.push({label:ex.label||'—', count:ex.count||'', status:ex.status||'', total:ex.total||''});
         });
         const trs = rows.map(row=>`<tr><td>${esc(row.label)}</td><td>${esc(row.count)}</td><td>${esc(row.status)}</td><td>${esc(row.total)}</td></tr>`).join("");
+        const dd = r.deviceDetails||{};
+        const detHtml = Object.keys(dd).map(k=>{
+          const st = dd[k]; if(!st || !st.includeInReport) return "";
+          const drows = (st.rows||[]).filter(x=>x && (x.brand||x.model||x.serial||x.faultDate||x.maintDate||x.note));
+          if(!drows.length) return "";
+          const nm = k.startsWith('extra:') ? (((r.equipExtra||[])[parseInt(k.slice(6),10)]||{}).label||'جهاز مُضاف') : k;
+          return `<div class="report-note-row" style="margin-top:6px;">🔩 <b>تفاصيل الأجهزة المعطلة — ${esc(nm)}</b></div>
+          <table class="report-committees-table"><thead><tr><th>الماركة</th><th>الموديل</th><th>السيريال</th><th>تاريخ العطل</th><th>آخر مذكرة صيانة</th><th>ملاحظات</th></tr></thead><tbody>${drows.map(x=>`<tr><td>${esc(x.brand||'')}</td><td>${esc(x.model||'')}</td><td>${esc(x.serial||'')}</td><td>${esc(x.faultDate||'')}</td><td>${esc(x.maintDate||'')}</td><td>${esc(x.note||'')}</td></tr>`).join("")}</tbody></table>`;
+        }).join("");
         return `<div class="report-note-row">🔧 <b>${esc(entry[2])}</b></div>
-          <table class="report-committees-table"><thead><tr><th>الجهاز</th><th>العدد</th><th>الحالة</th><th>الإجمالي بالقسم</th></tr></thead><tbody>${trs}</tbody></table>`;
+          <table class="report-committees-table"><thead><tr><th>الجهاز</th><th>العدد</th><th>الحالة</th><th>الإجمالي بالقسم</th></tr></thead><tbody>${trs}</tbody></table>${detHtml}`;
       } else if(entry[1]==='service_count'){
         const labels = entry.slice(3);
         const checked = r.checked||{}, counts = r.counts||{};
@@ -6775,16 +6808,20 @@ function render(){
   const _detKey = (d,i)=> state.view + "|" + ((d.querySelector("summary")||{}).textContent||"").replace(/\s+/g," ").trim() + "|" + i;
   const _detState = {}; const _scrolls = [];
   try{
-    _app.querySelectorAll("details.area-status-dept").forEach((d,i)=>{ _detState[_detKey(d,i)] = d.open; });
+    _app.querySelectorAll("details.area-status-dept, details.eq-card").forEach((d,i)=>{ _detState[_detKey(d,i)] = d.open; });
     _app.querySelectorAll(".equipment-scroll-wrap, .modal-box").forEach((el,i)=>{ _scrolls[i] = el.scrollTop; });
   }catch(e){}
+  const _navKey = state.view+"|"+state.deptIdx+"|"+state.areaIdxInDept;
+  const _navChanged = (window._lastNavKey!==undefined && window._lastNavKey!==_navKey);
+  window._lastNavKey = _navKey;
   document.getElementById("app").innerHTML = `${renderTopBar()}${toastHtml}${body}${floatingSaveHtml}${renderAreaNavFloating()}${renderInstructionsModal()}${renderRefTableModal()}${renderWeightScaleModal()}${renderMultiCheckModal()}${renderEquipmentDetailsModal()}${renderOrgChartModal()}${renderServicesModal()}${renderFloorPlansModal()}${renderAggImportModal()}${renderDraftRestoreModal()}${renderFontSizeModal()}`;
   scheduleSave();
   try{
-    _app.querySelectorAll("details.area-status-dept").forEach((d,i)=>{ const k=_detKey(d,i); if(k in _detState) d.open = _detState[k]; });
+    _app.querySelectorAll("details.area-status-dept, details.eq-card").forEach((d,i)=>{ const k=_detKey(d,i); if(k in _detState) d.open = _detState[k]; });
     _app.querySelectorAll(".equipment-scroll-wrap, .modal-box").forEach((el,i)=>{ if(_scrolls[i]) el.scrollTop = _scrolls[i]; });
   }catch(e){}
   applyBidiIsolation(document.getElementById("app"));
+  if(_navChanged){ try{ window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; }catch(e){} }
   requestAnimationFrame(updateAreaTabsHint);
   requestAnimationFrame(initAutoGrowTextareas);
 }
@@ -7533,7 +7570,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-11-27.9";
+var APP_BUILD = "2026-11-30.1";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
