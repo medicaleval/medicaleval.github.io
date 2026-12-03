@@ -5836,7 +5836,13 @@ function syncChallengesBox(itemKey){
     }
   });
   const cur = state.responses[chalKey] || {};
-  state.responses[chalKey] = {...cur, text: lines.join("\n")};
+  // السطور اللي المقيّم كتبها بإيده (مش جاية من بند مُعلَّم كسلبية) بتفضل زي ما هي
+  const prevAuto = new Set(cur.autoLines || []);
+  // زيارات قديمة قبل الحفظ ده: أي سطر بيبدأ باسم بند checkbox في المنطقة يتعامل كسطر تلقائي
+  const cLabels = cur.autoLines ? [] : idxs.filter(i=>DATA.entries[i][1]==='c').map(i=>DATA.entries[i][2]);
+  const isLegacyAuto = l => cLabels.some(lb => l===lb || l.startsWith(lb+" — "));
+  const manual = String(cur.text||"").split("\n").filter(l=>l.trim() && !prevAuto.has(l) && !lines.includes(l) && !isLegacyAuto(l));
+  state.responses[chalKey] = {...cur, text: lines.concat(manual).join("\n"), autoLines: lines};
 }
 function renderChallengesBox(areaIdx, cloneId){
   const hasCheckbox = (state.entriesByArea[areaIdx]||[]).some(i=>DATA.entries[i][1]==='c');
@@ -6599,8 +6605,15 @@ function renderReport(){
       </div>`;
   }
 
+  // التحديات (إجمالي السلبيات) بتظهر في التقرير تلقائيًا لو المربع فيه كلام — من غير checkbox
+  function renderChallengesReport(areaIdx, cloneId){
+    const t = ((state.responses[challengesKeyFor(areaIdx, cloneId)]||{}).text||"").trim();
+    if(!t) return "";
+    return `<div class="report-note-row">🚩 <b>التحديات (إجمالي السلبيات)</b></div><div class="report-note-row" style="padding-right:18px;">${t.split("\n").filter(l=>l.trim()).map(l=>"• "+esc(l.trim())).join("<br>")}</div>`;
+  }
+
   function renderGeneralRequirementsReportBlock(){
-    const rowsHtml = renderQualifyingRows(getAreaPairs(219));
+    const rowsHtml = renderQualifyingRows(getAreaPairs(219)) + renderChallengesReport(219, null);
     const activeCommittees = state.committees.filter(c=>c.status==="مفعّلة");
     const potentialNote = (state.visit.servicesPotentialNote||"").trim();
     const neededHtml = servicesNeededReportHtml();
@@ -6639,10 +6652,10 @@ function renderReport(){
     const areaIdxs = (state.areasByDept[di] || []).filter(ai=>activeAreaSet.has(ai));
     const areaBlocks = areaIdxs.map(ai=>{
       let blocks = "";
-      const rowsHtml = renderQualifyingRows(getAreaPairs(ai));
+      const rowsHtml = renderQualifyingRows(getAreaPairs(ai)) + renderChallengesReport(ai, null);
       if(rowsHtml) blocks += `<div class="report-area-title">${esc(DATA.areas[ai].n)}</div>${rowsHtml}<div class="report-area-divider"></div>`;
       getWardClonesFor(ai).forEach(c=>{
-        const cRows = renderQualifyingRows(getClonePairs(c));
+        const cRows = renderQualifyingRows(getClonePairs(c)) + renderChallengesReport(c.areaIdx, c.id);
         if(cRows) blocks += `<div class="report-area-title">${esc(c.label)}</div>${cRows}<div class="report-area-divider"></div>`;
       });
       return blocks;
@@ -7587,7 +7600,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-01.3";
+var APP_BUILD = "2026-12-03.1";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
