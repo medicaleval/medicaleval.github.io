@@ -62,10 +62,9 @@ footer b{color:var(--teal-d)}
   <!-- بوابة الباسوورد -->
   <div class="card" id="gateCard">
     <h2 id="gateTitle"></h2>
-    <p class="sub">اختر المحافظة واكتب باسوورد الأداة عشان تدخل وتحمّل النسخة الخاصة بمحافظتك.</p>
+    <p class="sub">اختر محافظتك عشان تحمّل النسخة الخاصة بيها.</p>
     <label>المحافظة<select id="govSel"></select></label>
-    <label>الباسوورد<input type="password" id="pw" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="word-word-word-0000"></label>
-    <button class="btn" id="enterBtn">دخول</button>
+    <button class="btn" id="enterBtn">متابعة</button>
     <p class="msg" id="gateMsg"></p>
   </div>
 
@@ -173,13 +172,11 @@ function setTool(t){
   Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){ b.classList.toggle("on", b.getAttribute("data-tool")===t); });
   id("gateTitle").textContent = TOOLS[t].title;
   id("gateCard").classList.remove("hidden"); id("introCard").classList.add("hidden");
-  id("pw").value=""; id("gateMsg").textContent="";
+  id("gateMsg").textContent="";
 }
 function tryEnter(){
   var g=id("govSel").value, rec=DATA.govs[g]; if(!rec) return;
-  var want=rec[TOOLS[cur].gate], v=normPw(id("pw").value);
-  if(want && sha256hex(v)===want){ curGov=g; showIntro(); }
-  else { id("gateMsg").textContent="الباسوورد غلط أو مش مطابق للمحافظة دي."; id("pw").value=""; id("pw").focus(); }
+  curGov=g; showIntro();
 }
 function showIntro(){
   var T=TOOLS[cur];
