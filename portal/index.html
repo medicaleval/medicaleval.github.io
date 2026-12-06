@@ -338,29 +338,54 @@ function xlsxWrite(sheets){
   var zip=new JSZip();
   zip.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join("")+'</Types>');
   zip.file("_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
-  zip.file("xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map(function(s,i){return '<sheet name="'+xlsxEsc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';}).join("")+'</sheets></workbook>');
+  zip.file("xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map(function(s,i){return '<sheet name="'+xlsxEsc(s.name)+'" sheetId="'+(i+1)+'"'+(s.hidden?' state="hidden"':'')+' r:id="rId'+(i+1)+'"/>';}).join("")+'</sheets></workbook>');
   zip.file("xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map(function(s,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';}).join("")+'</Relationships>');
   sheets.forEach(function(s,si){
     var rows=s.rows.map(function(row,ri){ var cells=row.map(function(v,ci){ var ref=xlsxCol(ci)+(ri+1); if(v===null||v===undefined||v==="") return ""; return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xlsxEsc(v)+'</t></is></c>'; }).join(""); return '<row r="'+(ri+1)+'">'+cells+'</row>'; }).join("");
-    zip.file("xl/worksheets/sheet"+(si+1)+".xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rows+'</sheetData></worksheet>');
+    var dv="";
+    if(s.validations && s.validations.length){
+      dv='<dataValidations count="'+s.validations.length+'">'+s.validations.map(function(v){
+        return '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" errorStyle="'+(v.strict?"stop":"information")+'" sqref="'+v.sqref+'"><formula1>'+xlsxEsc(v.formula1)+'</formula1></dataValidation>';
+      }).join("")+'</dataValidations>';
+    }
+    zip.file("xl/worksheets/sheet"+(si+1)+".xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rows+'</sheetData>'+dv+'</worksheet>');
   });
   return zip.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 }
+var GRADES=["استشاري","اخصائي","مساعد اخصائي","مقيم","مقيم مؤهل","تعاقد خارجي"];
+var WORKTYPES=["على قوة المستشفى","منتدب من مستشفى تانية","تعاقد خارجي"];
+var SPECS=["جراحة عامة","عظام","مسالك","جراحة أطفال","جراحة أوعية دموية","جراحة قلب وصدر","جراحة مخ وأعصاب","جراحة تجميل","جراحة أورام","أنف وأذن وحنجرة","رمد","نساء وتوليد","جراحة وجه وفكين","مناظير جهاز هضمي"];
 function hrTpl(){
   var gov=id("adminGov").value, rec=DATA.govs[gov], hosps=(rec&&rec.hosps)||[];
   var head=["المستشفى","الاسم","التخصص","الدرجة","نوع العمل"];
-  var rows=[head];
-  // صفوف فاضية لكل مستشفى (اسم المستشفى جاهز، باقي الأعمدة فاضية للملء)
-  hosps.forEach(function(h){ rows.push([h,"","","",""]); });
-  for(var k=0;k<20;k++) rows.push(["","","","",""]);
-  var ref=[["اكتب درجة الطبيب من: استشاري / اخصائي / مساعد اخصائي / مقيم / مقيم مؤهل"],
-           ["اكتب نوع العمل من: على قوة المستشفى / منتدب من مستشفى تانية / تعاقد خارجي"],
-           ["اسم المستشفى سيبه زي ما هو مكتوب في العمود — متغيّرهوش عشان الأطباء يتربطوا صح"],
-           ["ممكن تضيفي أكتر من طبيب لنفس المستشفى: كرّري اسم المستشفى في صف جديد"]];
-  xlsxWrite([{name:"القوى البشرية",rows:rows},{name:"إرشادات",rows:ref}]).then(function(blob){
+  var main=[head];
+  // قائمة الاختيارات في شيت مخفي
+  var maxL=Math.max(hosps.length,GRADES.length,WORKTYPES.length,SPECS.length), lists=[["مستشفيات","الدرجات","نوع العمل","التخصصات"]];
+  for(var i=0;i<maxL;i++) lists.push([hosps[i]||"", GRADES[i]||"", WORKTYPES[i]||"", SPECS[i]||""]);
+  var R=100;
+  function rng(col,n){ return "'قوائم'!$"+col+"$2:$"+col+"$"+(1+Math.max(n,1)); }
+  var vals=[
+    {sqref:"A2:A"+(R+1), formula1:rng("A",hosps.length), strict:false}, // المستشفى: قايمة + يقدر يضيف
+    {sqref:"C2:C"+(R+1), formula1:rng("D",SPECS.length),  strict:false}, // التخصص: قايمة + يقدر يضيف
+    {sqref:"D2:D"+(R+1), formula1:rng("B",GRADES.length), strict:true},  // الدرجة: مقفولة
+    {sqref:"E2:E"+(R+1), formula1:rng("C",WORKTYPES.length), strict:true} // نوع العمل: مقفول
+  ];
+  var guide=[
+    ["إرشادات ملء القوى البشرية"],
+    ["اختار اسم المستشفى من القايمة المنسدلة في عمود «المستشفى». لو المستشفى مش موجود، اكتب اسمه بإيدك."],
+    ["عمود «الدرجة» وعمود «نوع العمل»: اختار من القايمة المنسدلة فقط — مفيش كتابة برّه القايمة."],
+    ["عمود «التخصص»: اختار من القايمة، ولو مش موجود اكتبه بإيدك."],
+    ["اكتب اسم الطبيب كامل في عمود «الاسم»."],
+    ["ممكن تضيف أكتر من طبيب لنفس المستشفى: اعمل صف جديد واختار نفس المستشفى."]
+  ];
+  xlsxWrite([
+    {name:"القوى البشرية", rows:main, validations:vals},
+    {name:"قوائم", rows:lists, hidden:true},
+    {name:"إرشادات", rows:guide}
+  ]).then(function(blob){
     var u=URL.createObjectURL(blob), a=document.createElement("a");
     a.href=u; a.download="قوى-بشرية-"+gov+".xlsx"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1200);
-    id("hrMsg").style.color="#0a4f4c"; id("hrMsg").textContent="نزل نموذج "+gov+" — افتحيه، املأي بيانات الأطباء، وارجعي ارفعيه هنا.";
+    id("hrMsg").style.color="#0a4f4c"; id("hrMsg").textContent="نزل نموذج "+gov+" — افتحه، اختار من القوائم واملا بيانات الأطباء، وارجع ارفعه هنا.";
   });
 }
 
