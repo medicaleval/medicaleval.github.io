@@ -96,11 +96,17 @@ footer b{color:var(--teal-d)}
     </div>
     <div id="adminBody" class="hidden">
       <label>المحافظة<select id="adminGov"></select></label>
-      <label>ملف إكسل القوى البشرية (المستشفى / الاسم / التخصص / الدرجة / نوع العمل)
-        <input type="file" id="hrFile" accept=".xlsx"></label>
+
+      <ol class="steps" style="margin:10px 0 4px">
+        <li><b>حمّل النموذج الفاضي</b> (إكسل) — بينزل جاهز بأسماء مستشفيات المحافظة.
+          <div style="margin-top:8px"><button class="btn gold" id="hrTplBtn" style="width:auto;padding:9px 16px">⬇️ حمّل نموذج القوى البشرية الفاضي</button></div></li>
+        <li><b>املأه</b> — لكل طبيب: المستشفى / الاسم / التخصص / الدرجة / نوع العمل.</li>
+        <li><b>ارفعه هنا تاني</b> بعد ما تخلّصي:
+          <div style="margin-top:8px"><input type="file" id="hrFile" accept=".xlsx"></div></li>
+      </ol>
       <p class="msg" id="hrMsg" style="color:var(--teal-d)"></p>
-      <button class="btn" id="hrGenBtn" disabled>استخرج ملف البيانات (JSON) للرفع على البوابة</button>
-      <div class="notice" style="margin-top:14px"><b>بعد الاستخراج:</b> هينزل عندك ملف باسم <code>&lt;كود المحافظة&gt;.json</code>. ابعته لي أو ارفعه في مجلد <code>hr/</code> على البوابة، وبعدها أي مستشفى هيعيد التحميل هيلاقي الأطباء جاهزين جوه الأداة.</div>
+      <button class="btn" id="hrGenBtn" disabled>جهّز ملف البيانات</button>
+      <div class="notice" style="margin-top:14px"><b>آخر خطوة:</b> بعد ما تضغطي «جهّز ملف البيانات» هينزل عندك ملف صغير باسم المحافظة — <u>ابعتيه لي</u> وأنا أركّبه على البوابة، وبعدها أي مستشفى يعيد التحميل هيلاقي الأطباء جاهزين جوه الأداة. (مش محتاجة تفهمي الملف ده، ده شكل داخلي بتقراه الأداة.)</div>
     </div>
   </div>
 </main>
@@ -279,7 +285,39 @@ function hrGen(){
   var roster=buildRoster(hrRows, code);
   var blob=new Blob([JSON.stringify(roster,null,0)],{type:"application/json"}), u=URL.createObjectURL(blob), a=document.createElement("a");
   a.href=u; a.download=code+".json"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1200);
-  id("hrMsg").style.color="#0a4f4c"; id("hrMsg").textContent="نزل ملف "+code+".json — ارفعه في مجلد hr/ على البوابة.";
+  id("hrMsg").style.color="#0a4f4c"; id("hrMsg").textContent="نزل ملف "+code+".json — ابعتيه لي عشان أركّبه على البوابة.";
+}
+// ---------- توليد نموذج إكسل فاضي ----------
+function xlsxCol(n){ var s=""; n++; while(n>0){ var r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=(n-r-1)/26; } return s; }
+function xlsxEsc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function xlsxWrite(sheets){
+  var zip=new JSZip();
+  zip.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join("")+'</Types>');
+  zip.file("_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+  zip.file("xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map(function(s,i){return '<sheet name="'+xlsxEsc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';}).join("")+'</sheets></workbook>');
+  zip.file("xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map(function(s,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';}).join("")+'</Relationships>');
+  sheets.forEach(function(s,si){
+    var rows=s.rows.map(function(row,ri){ var cells=row.map(function(v,ci){ var ref=xlsxCol(ci)+(ri+1); if(v===null||v===undefined||v==="") return ""; return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xlsxEsc(v)+'</t></is></c>'; }).join(""); return '<row r="'+(ri+1)+'">'+cells+'</row>'; }).join("");
+    zip.file("xl/worksheets/sheet"+(si+1)+".xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rows+'</sheetData></worksheet>');
+  });
+  return zip.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function hrTpl(){
+  var gov=id("adminGov").value, rec=DATA.govs[gov], hosps=(rec&&rec.hosps)||[];
+  var head=["المستشفى","الاسم","التخصص","الدرجة","نوع العمل"];
+  var rows=[head];
+  // صفوف فاضية لكل مستشفى (اسم المستشفى جاهز، باقي الأعمدة فاضية للملء)
+  hosps.forEach(function(h){ rows.push([h,"","","",""]); });
+  for(var k=0;k<20;k++) rows.push(["","","","",""]);
+  var ref=[["اكتب درجة الطبيب من: استشاري / اخصائي / مساعد اخصائي / مقيم / مقيم مؤهل"],
+           ["اكتب نوع العمل من: على قوة المستشفى / منتدب من مستشفى تانية / تعاقد خارجي"],
+           ["اسم المستشفى سيبه زي ما هو مكتوب في العمود — متغيّرهوش عشان الأطباء يتربطوا صح"],
+           ["ممكن تضيفي أكتر من طبيب لنفس المستشفى: كرّري اسم المستشفى في صف جديد"]];
+  xlsxWrite([{name:"القوى البشرية",rows:rows},{name:"إرشادات",rows:ref}]).then(function(blob){
+    var u=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=u; a.download="قوى-بشرية-"+gov+".xlsx"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1200);
+    id("hrMsg").style.color="#0a4f4c"; id("hrMsg").textContent="نزل نموذج "+gov+" — افتحيه، املأي بيانات الأطباء، وارجعي ارفعيه هنا.";
+  });
 }
 
 // ---------- ربط الأحداث ----------
@@ -289,6 +327,7 @@ document.addEventListener("click",function(e){
   if(e.target.id==="backBtn") setTool(cur);
   if(e.target.id==="dlBtn") doDownload();
   if(e.target.id==="adminEnter") adminTry();
+  if(e.target.id==="hrTplBtn") hrTpl();
   if(e.target.id==="hrGenBtn") hrGen();
 });
 document.addEventListener("keydown",function(e){
