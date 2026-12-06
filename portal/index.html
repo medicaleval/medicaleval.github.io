@@ -103,10 +103,12 @@ footer b{color:var(--teal-d)}
         <li><b>املأه</b> — لكل طبيب: المستشفى / الاسم / التخصص / الدرجة / نوع العمل.</li>
         <li><b>ارفعه هنا تاني</b> بعد ما تخلّصي:
           <div style="margin-top:8px"><input type="file" id="hrFile" accept=".xlsx"></div></li>
+        <li><b>احفظ وحمّل الأداة</b> — البوابة بتفتكر الأسماء في المتصفح ده (أي رفع جديد بيلغي الأقدم)، وبتنزّل أداة العمليات بالأطباء جواها.</li>
+        <li><b>وزّعي الأداة</b> على مستشفيات المحافظة — دي النسخة الرسمية الموحّدة؛ أي تعديل المستشفى تعمله يفضل مؤقت لحد ما تطلّعي نسخة محدّثة.</li>
       </ol>
       <p class="msg" id="hrMsg" style="color:var(--teal-d)"></p>
-      <button class="btn" id="hrGenBtn" disabled>جهّز ملف البيانات</button>
-      <div class="notice" style="margin-top:14px"><b>آخر خطوة:</b> بعد ما تضغطي «جهّز ملف البيانات» هينزل عندك ملف صغير باسم المحافظة — <u>ابعتيه لي</u> وأنا أركّبه على البوابة، وبعدها أي مستشفى يعيد التحميل هيلاقي الأطباء جاهزين جوه الأداة. (مش محتاجة تفهمي الملف ده، ده شكل داخلي بتقراه الأداة.)</div>
+      <button class="btn" id="hrGenBtn" disabled>احفظ وحمّل أداة العمليات للتوزيع</button>
+      <div class="notice" style="margin-top:14px"><b>ملاحظة:</b> الأسماء محفوظة في المتصفح اللي بتشتغلي عليه. لو غيّرتي الجهاز أو المتصفح، ارفعي الإكسل تاني. احتفظي بنسخة الإكسل عندك كنسخة احتياطية.</div>
     </div>
   </div>
 </main>
@@ -196,7 +198,12 @@ function showIntro(){
   window.scrollTo(0,0);
 }
 function fetchText(url){ return fetch(url,{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error(url+" "+r.status); return r.text(); }); }
+function savedRoster(code){
+  try{ var ls=localStorage.getItem("hr_"+code); if(ls){ var a=JSON.parse(ls); if(a&&a.length) return a; } }catch(e){}
+  return null;
+}
 function fetchHR(code){
+  var s=savedRoster(code); if(s) return Promise.resolve(s);
   if(!(code in HR_CACHE)){
     HR_CACHE[code] = fetchText("hr/"+code+".json").then(function(t){ try{return JSON.parse(t);}catch(e){return [];} }).catch(function(){ return []; });
   }
@@ -283,9 +290,16 @@ function hrFileChosen(e){
 function hrGen(){
   if(!hrRows) return; var gov=id("adminGov").value, code=DATA.govs[gov].code;
   var roster=buildRoster(hrRows, code);
-  var blob=new Blob([JSON.stringify(roster,null,0)],{type:"application/json"}), u=URL.createObjectURL(blob), a=document.createElement("a");
-  a.href=u; a.download=code+".json"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1200);
-  id("hrMsg").style.color="#0a4f4c"; id("hrMsg").textContent="نزل ملف "+code+".json — ابعتيه لي عشان أركّبه على البوابة.";
+  if(!roster.length){ return; }
+  try{ localStorage.setItem("hr_"+code, JSON.stringify(roster)); }
+  catch(e){ id("hrMsg").style.color="#b42318"; id("hrMsg").textContent="مش قادر أحفظ في المتصفح: "+e.message; return; }
+  delete HR_CACHE[code];
+  id("hrMsg").style.color="#0a4f4c"; id("hrMsg").textContent="اتحفظت "+roster.length+" طبيب لـ"+gov+" (اتلغت أي نسخة أقدم)، وبنزّل أداة العمليات بالأطباء…";
+  var T=TOOLS.ops; busy(true);
+  fetchText(T.file).then(function(html){
+    injectAndDownload(html, T, gov, code, roster); busy(false);
+    id("hrMsg").textContent="تمام — اتحفظت "+roster.length+" طبيب لـ"+gov+"، ونزلت أداة العمليات بالأطباء جواها. وزّعيها على مستشفيات المحافظة.";
+  }).catch(function(e){ busy(false); id("hrMsg").style.color="#b42318"; id("hrMsg").textContent="خطأ في تجهيز الأداة: "+e.message; });
 }
 // ---------- توليد نموذج إكسل فاضي ----------
 function xlsxCol(n){ var s=""; n++; while(n>0){ var r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=(n-r-1)/26; } return s; }
