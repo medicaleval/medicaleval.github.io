@@ -88,7 +88,7 @@ footer b{color:var(--teal-d)}
   <!-- إدارة القوى البشرية (للمديرية) -->
   <div class="card" id="adminCard">
     <h2>تحديث القوى البشرية <span class="pill">للمديرية فقط</span></h2>
-    <p class="sub">القوى البشرية (أسماء الأطباء) بتتخزن مركزيًا على البوابة دي، فأي تحديث للأداة مش بيتطلب رفعها تاني. ارفعها هنا بس لما الأطباء نفسهم يتغيّروا.</p>
+    <p class="sub">أسماء الأطباء بتتنشر مركزيًا على البوابة، فتظهر للمستشفيات على طول مع رسالة «تحديث مطلوب» في نسخهم القديمة.</p>
     <div id="adminGate">
       <label>باسوورد المديرية<input type="password" id="adminPw" dir="ltr" autocomplete="off" placeholder="باسوورد التجميع"></label>
       <button class="btn" id="adminEnter">دخول إدارة القوى البشرية</button>
@@ -96,19 +96,22 @@ footer b{color:var(--teal-d)}
     </div>
     <div id="adminBody" class="hidden">
       <label>المحافظة<select id="adminGov"></select></label>
+      <label>مفتاح النشر (GitHub Token)
+        <input type="password" id="ghTok" dir="ltr" autocomplete="off" placeholder="ghp_... (مرة واحدة، بيتحفظ في المتصفح)"></label>
+      <p class="hint" style="margin:-8px 0 10px">المفتاح بيتحفظ في المتصفح ده بس. لو مش معاك، شوف دليل «مفتاح النشر».</p>
 
       <ol class="steps" style="margin:10px 0 4px">
         <li><b>حمّل النموذج الفاضي</b> (إكسل) — بينزل جاهز بأسماء مستشفيات المحافظة.
           <div style="margin-top:8px"><button class="btn gold" id="hrTplBtn" style="width:auto;padding:9px 16px">⬇️ حمّل نموذج القوى البشرية الفاضي</button></div></li>
         <li><b>املأه</b> — لكل طبيب: المستشفى / الاسم / التخصص / الدرجة / نوع العمل.</li>
-        <li><b>ارفعه هنا تاني</b> بعد ما تخلّصي:
+        <li><b>ارفعه هنا تاني</b> بعد ما تخلّص:
           <div style="margin-top:8px"><input type="file" id="hrFile" accept=".xlsx"></div></li>
-        <li><b>احفظ وحمّل الأداة</b> — البوابة بتفتكر الأسماء في المتصفح ده (أي رفع جديد بيلغي الأقدم)، وبتنزّل أداة العمليات بالأطباء جواها.</li>
-        <li><b>وزّعي الأداة</b> على مستشفيات المحافظة — دي النسخة الرسمية الموحّدة؛ أي تعديل المستشفى تعمله يفضل مؤقت لحد ما تطلّعي نسخة محدّثة.</li>
+        <li><b>انشر على البوابة</b> — الأسماء بتتكتب على البوابة مباشرة، وأي رفع جديد بيلغي الأقدم.</li>
+        <li>المستشفيات بتحمّل النسخة المحدّثة من البوابة، واللي عندهم نسخة قديمة بتظهرلهم رسالة «تحديث مطلوب».</li>
       </ol>
       <p class="msg" id="hrMsg" style="color:var(--teal-d)"></p>
-      <button class="btn" id="hrGenBtn" disabled>احفظ وحمّل أداة العمليات للتوزيع</button>
-      <div class="notice" style="margin-top:14px"><b>ملاحظة:</b> الأسماء محفوظة في المتصفح اللي بتشتغلي عليه. لو غيّرتي الجهاز أو المتصفح، ارفعي الإكسل تاني. احتفظي بنسخة الإكسل عندك كنسخة احتياطية.</div>
+      <button class="btn" id="hrGenBtn" disabled>انشر على البوابة</button>
+      <div class="notice" style="margin-top:14px"><b>ملاحظة:</b> مفتاح النشر زيّه زي الباسوورد — متحطّهوش في رسالة عامة. محفوظ في المتصفح ده بس؛ لو غيّرت الجهاز، دخّله تاني.</div>
     </div>
   </div>
 </main>
@@ -198,25 +201,51 @@ function showIntro(){
   window.scrollTo(0,0);
 }
 function fetchText(url){ return fetch(url,{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error(url+" "+r.status); return r.text(); }); }
-function savedRoster(code){
-  try{ var ls=localStorage.getItem("hr_"+code); if(ls){ var a=JSON.parse(ls); if(a&&a.length) return a; } }catch(e){}
-  return null;
+var REPO="medicaleval/medicaleval.github.io", HR_PATH="portal/hr/";
+// بيرجّع {ver, docs} للقوى البشرية المنشورة. بيتعامل مع الشكل القديم (قايمة مجردة) كـ ver=0.
+function fetchHRobj(code){
+  return fetchText("hr/"+code+".json?t="+Date.now()).then(function(t){
+    var j=JSON.parse(t);
+    if(Array.isArray(j)) return {ver:0, docs:j};
+    return {ver:j.ver||0, docs:j.docs||[]};
+  }).catch(function(){ return {ver:0, docs:[]}; });
 }
-function fetchHR(code){
-  var s=savedRoster(code); if(s) return Promise.resolve(s);
-  if(!(code in HR_CACHE)){
-    HR_CACHE[code] = fetchText("hr/"+code+".json").then(function(t){ try{return JSON.parse(t);}catch(e){return [];} }).catch(function(){ return []; });
-  }
-  return HR_CACHE[code];
+function b64utf8(str){ var by=new TextEncoder().encode(str), bin=""; for(var i=0;i<by.length;i++) bin+=String.fromCharCode(by[i]); return btoa(bin); }
+function ghToken(){ try{ return id("ghTok").value || localStorage.getItem("ghTok") || ""; }catch(e){ return ""; } }
+// نشر ملف القوى البشرية على GitHub (ينشئ أو يستبدل)
+function ghPublish(code, obj){
+  var tok=ghToken(); if(!tok) return Promise.reject(new Error("مفيش مفتاح نشر — دخّل المفتاح الأول."));
+  var api="https://api.github.com/repos/"+REPO+"/contents/"+HR_PATH+code+".json";
+  var hdr={ "Authorization":"token "+tok, "Accept":"application/vnd.github+json" };
+  return fetch(api+"?t="+Date.now(),{headers:hdr,cache:"no-store"}).then(function(r){
+    return r.status===200 ? r.json().then(function(j){return j.sha;}) : null;
+  }).then(function(sha){
+    var body={ message:"تحديث القوى البشرية — "+code+" ("+today()+")", content:b64utf8(JSON.stringify(obj)), branch:"main" };
+    if(sha) body.sha=sha;
+    return fetch(api,{method:"PUT",headers:hdr,body:JSON.stringify(body)}).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ throw new Error("GitHub "+r.status+": "+t.slice(0,160)); });
+      return true;
+    });
+  });
 }
-function injectAndDownload(html, T, gov, code, hr){
+function updateCheckScript(code, ver){
+  // سكربت صغير يتحقن في نسخة المستشفى: لو فيه نسخة أحدث منشورة وهو أونلاين، يبيّن رسالة «تحديث مطلوب»
+  var portalUrl="https://medicaleval.github.io/portal/";
+  return '<script>(function(){try{var V='+(ver||0)+',C='+JSON.stringify(code)+';'+
+    'fetch('+JSON.stringify(portalUrl+"hr/")+'+C+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){'+
+    'if(!j)return;var nv=Array.isArray(j)?0:(j.ver||0);if(nv>V){var d=document.createElement("div");'+
+    'd.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b42318;color:#fff;font:13px/1.6 Tahoma,sans-serif;text-align:center;padding:8px 12px";'+
+    'd.innerHTML="\\u26a0\\ufe0f \\u0641\\u064a\\u0647 \\u062a\\u062d\\u062f\\u064a\\u062b \\u0644\\u0644\\u0623\\u0637\\u0628\\u0627\\u0621 \\u2014 <a href=\\"'+portalUrl+'\\" target=\\"_blank\\" style=\\"color:#fff;font-weight:700\\">\\u0627\\u062f\\u062e\\u0644 \\u0627\\u0644\\u0628\\u0648\\u0627\\u0628\\u0629 \\u0648\\u062d\\u0645\\u0651\\u0644 \\u0627\\u0644\\u0646\\u0633\\u062e\\u0629 \\u0627\\u0644\\u062c\\u062f\\u064a\\u062f\\u0629</a>";'+
+    'document.body.appendChild(d);}}).catch(function(){});}catch(e){}})();<\/script>';
+}
+function injectAndDownload(html, T, gov, code, hr, ver){
   var inj;
-  if(T.needsHR){ inj = 'window.D_DOCS_OVERRIDE='+JSON.stringify(hr||[])+';window.D_DOCS_GOV='+JSON.stringify(gov)+';'; }
+  if(T.needsHR){ inj = 'window.D_DOCS_OVERRIDE='+JSON.stringify(hr||[])+';window.D_DOCS_GOV='+JSON.stringify(gov)+';window.D_DOCS_VER='+(ver||0)+';'; }
   else { inj = 'window.STAT_GOV='+JSON.stringify(gov)+';/*STATGOV*/'; }
   html = html.replace(T.marker, inj);
-  // سطر النسخة والتاريخ قبل </body>
   var ribbon = '<div id="dlStamp" style="position:fixed;bottom:0;left:0;right:0;z-index:60;background:#0a4f4c;color:#fff;font:12px/1.5 Tahoma,sans-serif;text-align:center;padding:4px 10px;opacity:.92">نسخة '+esc(gov)+' — محمَّلة بتاريخ '+today()+' · للأحدث ارجع لبوابة المديرية <span style="cursor:pointer;text-decoration:underline" onclick="this.closest(\'#dlStamp\').remove()">إخفاء</span></div>';
-  html = html.replace("</body>", ribbon+"</body>");
+  var tail = ribbon + (T.needsHR ? updateCheckScript(code, ver) : "");
+  html = html.replace("</body>", tail+"</body>");
   var blob=new Blob([html],{type:"text/html;charset=utf-8"}), u=URL.createObjectURL(blob), a=document.createElement("a");
   var base = T.needsHR ? "سجل-العمليات" : "الإحصاء-الشهري";
   a.href=u; a.download=base+"-"+gov+"-"+today()+".html"; document.body.appendChild(a); a.click();
@@ -226,9 +255,10 @@ function doDownload(){
   var T=TOOLS[cur], rec=DATA.govs[curGov], code=rec.code;
   busy(true);
   var jobs=[ fetchText(T.file) ];
-  if(T.needsHR) jobs.push(fetchHR(code)); else jobs.push(Promise.resolve([]));
+  if(T.needsHR) jobs.push(fetchHRobj(code)); else jobs.push(Promise.resolve({ver:0,docs:[]}));
   Promise.all(jobs).then(function(r){
-    injectAndDownload(r[0], T, curGov, code, r[1]);
+    var h=r[1]||{ver:0,docs:[]};
+    injectAndDownload(r[0], T, curGov, code, h.docs, h.ver);
     busy(false);
   }).catch(function(e){ busy(false); alert("معلش حصل خطأ في تجهيز الملف: "+e.message+"\nجرّب تاني أو تأكد إن البوابة فاتحة أونلاين."); });
 }
@@ -237,7 +267,8 @@ function doDownload(){
 var adminUnlocked=false, hrRows=null;
 function adminTry(){
   var v=normPw(id("adminPw").value);
-  if(sha256hex(v)===DIR_FIXED_HASH){ adminUnlocked=true; id("adminGate").classList.add("hidden"); id("adminBody").classList.remove("hidden"); }
+  if(sha256hex(v)===DIR_FIXED_HASH){ adminUnlocked=true; id("adminGate").classList.add("hidden"); id("adminBody").classList.remove("hidden");
+    try{ var t=localStorage.getItem("ghTok"); if(t) id("ghTok").value=t; }catch(e){} }
   else { id("adminMsg").textContent="باسوورد المديرية غلط."; id("adminPw").value=""; }
 }
 function colIndex(ref){ var m=/^([A-Z]+)/.exec(ref||""); if(!m) return 0; var s=m[1],n=0; for(var i=0;i<s.length;i++) n=n*26+(s.charCodeAt(i)-64); return n-1; }
@@ -289,17 +320,16 @@ function hrFileChosen(e){
 }
 function hrGen(){
   if(!hrRows) return; var gov=id("adminGov").value, code=DATA.govs[gov].code;
+  if(!ghToken()){ id("hrMsg").style.color="#b42318"; id("hrMsg").textContent="دخّل مفتاح النشر الأول."; id("ghTok").focus(); return; }
   var roster=buildRoster(hrRows, code);
   if(!roster.length){ return; }
-  try{ localStorage.setItem("hr_"+code, JSON.stringify(roster)); }
-  catch(e){ id("hrMsg").style.color="#b42318"; id("hrMsg").textContent="مش قادر أحفظ في المتصفح: "+e.message; return; }
-  delete HR_CACHE[code];
-  id("hrMsg").style.color="#0a4f4c"; id("hrMsg").textContent="اتحفظت "+roster.length+" طبيب لـ"+gov+" (اتلغت أي نسخة أقدم)، وبنزّل أداة العمليات بالأطباء…";
-  var T=TOOLS.ops; busy(true);
-  fetchText(T.file).then(function(html){
-    injectAndDownload(html, T, gov, code, roster); busy(false);
-    id("hrMsg").textContent="تمام — اتحفظت "+roster.length+" طبيب لـ"+gov+"، ونزلت أداة العمليات بالأطباء جواها. وزّعيها على مستشفيات المحافظة.";
-  }).catch(function(e){ busy(false); id("hrMsg").style.color="#b42318"; id("hrMsg").textContent="خطأ في تجهيز الأداة: "+e.message; });
+  try{ localStorage.setItem("ghTok", id("ghTok").value||localStorage.getItem("ghTok")||""); }catch(e){}
+  var obj={ ver: Date.now(), updated: today(), gov: gov, docs: roster };
+  id("hrMsg").style.color="#0a4f4c"; id("hrMsg").textContent="بنشر "+roster.length+" طبيب لـ"+gov+" على البوابة…"; busy(true);
+  ghPublish(code, obj).then(function(){
+    delete HR_CACHE[code]; busy(false);
+    id("hrMsg").textContent="تمام ✓ — اتنشر "+roster.length+" طبيب لـ"+gov+". المستشفيات هتلاقي النسخة المحدّثة خلال دقيقة، واللي عندهم نسخة قديمة هتظهرلهم رسالة «تحديث مطلوب».";
+  }).catch(function(e){ busy(false); id("hrMsg").style.color="#b42318"; id("hrMsg").textContent="فشل النشر: "+e.message; });
 }
 // ---------- توليد نموذج إكسل فاضي ----------
 function xlsxCol(n){ var s=""; n++; while(n>0){ var r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=(n-r-1)/26; } return s; }
@@ -348,7 +378,10 @@ document.addEventListener("keydown",function(e){
   if(e.target.id==="pw" && (e.key==="Enter"||e.keyCode===13)){ e.preventDefault(); tryEnter(); }
   if(e.target.id==="adminPw" && (e.key==="Enter"||e.keyCode===13)){ e.preventDefault(); adminTry(); }
 });
-document.addEventListener("change",function(e){ if(e.target.id==="hrFile") hrFileChosen(e); });
+document.addEventListener("change",function(e){
+  if(e.target.id==="hrFile") hrFileChosen(e);
+  if(e.target.id==="ghTok"){ try{ localStorage.setItem("ghTok", e.target.value); }catch(x){} }
+});
 
 fetchText("data/portal.json").then(function(t){ DATA=JSON.parse(t); fillGovSelects(); setTool("ops"); })
   .catch(function(e){ id("gateCard").innerHTML='<h2>مش قادر أحمّل بيانات البوابة</h2><p class="sub">'+esc(e.message)+'</p>'; });
