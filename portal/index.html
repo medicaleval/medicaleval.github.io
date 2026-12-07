@@ -271,9 +271,8 @@ function injectAndDownload(html, T, gov, code, hr, ver){
   if(T.needsHR){ inj = 'window.D_DOCS_OVERRIDE='+JSON.stringify(hr||[])+';window.D_DOCS_GOV='+JSON.stringify(gov)+';window.D_DOCS_VER='+(ver||0)+';'; }
   else { inj = 'window.STAT_GOV='+JSON.stringify(gov)+';/*STATGOV*/'; }
   html = html.replace(T.marker, inj);
-  var ribbon = '<div id="dlStamp" style="position:fixed;bottom:0;left:0;right:0;z-index:60;background:#0a4f4c;color:#fff;font:12px/1.5 Tahoma,sans-serif;text-align:center;padding:4px 10px;opacity:.92">نسخة '+esc(gov)+' — محمَّلة بتاريخ '+today()+' · للأحدث ارجع لبوابة المديرية <span style="cursor:pointer;text-decoration:underline" onclick="this.closest(\'#dlStamp\').remove()">إخفاء</span></div>';
-  var tail = ribbon + (T.needsHR ? updateCheckScript(code, ver) : "");
-  html = html.replace("</body>", tail+"</body>");
+  var tail = (T.needsHR ? updateCheckScript(code, ver) : "");
+  if(tail) html = html.replace("</body>", tail+"</body>");
   var blob=new Blob([html],{type:"text/html;charset=utf-8"}), u=URL.createObjectURL(blob), a=document.createElement("a");
   var base = T.needsHR ? "سجل-العمليات" : "الإحصاء-الشهري";
   a.href=u; a.download=base+"-"+gov+"-"+today()+".html"; document.body.appendChild(a); a.click();

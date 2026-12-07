@@ -147,8 +147,6 @@ function doDownload(){
   busy(true);
   fetch("stat-base.html?t="+Date.now(),{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error("fetch "+r.status); return r.text(); }).then(function(html){
     html=html.replace(MARKER, 'window.STAT_GOV='+JSON.stringify(curGov)+';/*STATGOV*/');
-    var ribbon='<div style="position:fixed;bottom:0;left:0;right:0;z-index:60;background:#08343A;color:#fff;font:12px/1.5 Tahoma,sans-serif;text-align:center;padding:4px 10px;opacity:.93">نسخة '+esc(curGov)+' — محمَّلة بتاريخ '+today()+' · للأحدث ارجع لصفحة الإحصاء</div>';
-    html=html.replace("</body>", ribbon+"</body>");
     var blob=new Blob([html],{type:"text/html;charset=utf-8"}), u=URL.createObjectURL(blob), a=document.createElement("a");
     a.href=u; a.download="الإحصاء-الشهري-"+curGov+"-"+today()+".html"; document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1500); busy(false);
