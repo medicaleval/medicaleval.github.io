@@ -230,10 +230,11 @@ function showIntro(){
   window.scrollTo(0,0);
 }
 function fetchText(url){ return fetch(url,{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error(url+" "+r.status); return r.text(); }); }
-var REPO="medicaleval/medicaleval.github.io", HR_PATH="portal/hr/";
+var REPO="medicaleval/hr-data", HR_PATH="";
+var RAW_BASE="https://raw.githubusercontent.com/medicaleval/hr-data/main/";
 // بيرجّع {ver, docs} للقوى البشرية المنشورة. بيتعامل مع الشكل القديم (قايمة مجردة) كـ ver=0.
 function fetchHRobj(code){
-  return fetchText("hr/"+code+".json?t="+Date.now()).then(function(t){
+  return fetchText(RAW_BASE+code+".json?t="+Date.now()).then(function(t){
     var j=JSON.parse(t);
     if(Array.isArray(j)) return {ver:0, docs:j};
     return {ver:j.ver||0, docs:j.docs||[]};
@@ -260,8 +261,9 @@ function ghPublish(code, obj){
 function updateCheckScript(code, ver){
   // سكربت صغير يتحقن في نسخة المستشفى: لو فيه نسخة أحدث منشورة وهو أونلاين، يبيّن رسالة «تحديث مطلوب»
   var portalUrl="https://medicaleval.github.io/portal/";
+  var rawBase="https://raw.githubusercontent.com/medicaleval/hr-data/main/";
   return '<script>(function(){try{var V='+(ver||0)+',C='+JSON.stringify(code)+';'+
-    'fetch('+JSON.stringify(portalUrl+"hr/")+'+C+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){'+
+    'fetch('+JSON.stringify(rawBase)+'+C+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){'+
     'if(!j)return;var nv=Array.isArray(j)?0:(j.ver||0);if(nv>V){var d=document.createElement("div");'+
     'd.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b42318;color:#fff;font:13px/1.6 Tahoma,sans-serif;text-align:center;padding:8px 12px";'+
     'd.innerHTML="\\u26a0\\ufe0f \\u0641\\u064a\\u0647 \\u062a\\u062d\\u062f\\u064a\\u062b \\u0644\\u0644\\u0623\\u0637\\u0628\\u0627\\u0621 \\u2014 <a href=\\"'+portalUrl+'\\" target=\\"_blank\\" style=\\"color:#fff;font-weight:700\\">\\u0627\\u062f\\u062e\\u0644 \\u0627\\u0644\\u0628\\u0648\\u0627\\u0628\\u0629 \\u0648\\u062d\\u0645\\u0651\\u0644 \\u0627\\u0644\\u0646\\u0633\\u062e\\u0629 \\u0627\\u0644\\u062c\\u062f\\u064a\\u062f\\u0629</a>";'+
