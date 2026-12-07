@@ -127,7 +127,7 @@ footer b{color:#fff;font-family:Cairo;display:block;font-size:16px;margin-bottom
 
       <ol class="steps">
         <li><b>حمّل النموذج الفاضي</b> (إكسل) — بينزل جاهز بأسماء مستشفيات المحافظة وقوائم منسدلة.
-          <div style="margin-top:10px"><button class="btn gold wauto" id="hrTplBtn">⬇️ حمّل نموذج القوى البشرية الفاضي</button></div></li>
+          <div style="margin-top:10px"><button class="btn gold wauto" id="hrTplBtn" disabled>⬇️ حمّل نموذج القوى البشرية الفاضي</button></div></li>
         <li><b>املأه</b> — لكل طبيب: المستشفى / الاسم / التخصص / الدرجة / نوع العمل.</li>
         <li><b>ارفعه هنا تاني</b> بعد ما تخلّص:
           <div style="margin-top:10px"><input type="file" id="hrFile" accept=".xlsx"></div></li>
@@ -203,7 +203,7 @@ function today(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth(
 function fillGovSelects(){
   var opts = Object.keys(DATA.govs).map(function(g){ return '<option>'+esc(g)+'</option>'; }).join("");
   id("govSel").innerHTML = '<option value="" selected disabled>— اختر محافظتك الأول —</option>'+opts;
-  id("adminGov").innerHTML = opts;
+  id("adminGov").innerHTML = '<option value="" selected disabled>— اختر المحافظة الأول —</option>'+opts;
 }
 function setTool(t){
   cur=t||"ops"; curGov="";
@@ -347,7 +347,9 @@ function hrFileChosen(e){
   fr.readAsArrayBuffer(f);
 }
 function hrGen(){
-  if(!hrRows) return; var gov=id("adminGov").value, code=DATA.govs[gov].code;
+  if(!hrRows) return; var gov=id("adminGov").value;
+  if(!gov){ id("hrMsg").style.color="#b42318"; id("hrMsg").textContent="اختار المحافظة الأول."; return; }
+  var code=DATA.govs[gov].code;
   if(!ghToken()){ id("hrMsg").style.color="#b42318"; id("hrMsg").textContent="دخّل مفتاح النشر الأول."; id("ghTok").focus(); return; }
   var roster=buildRoster(hrRows, code);
   if(!roster.length){ return; }
@@ -382,9 +384,11 @@ function xlsxWrite(sheets){
 }
 var GRADES=["استشاري","اخصائي","مساعد اخصائي","مقيم","مقيم مؤهل","تعاقد خارجي"];
 var WORKTYPES=["على قوة المستشفى","منتدب من مستشفى تانية","تعاقد خارجي"];
-var SPECS=["جراحة عامة","عظام","مسالك","جراحة أطفال","جراحة أوعية دموية","جراحة قلب وصدر","جراحة مخ وأعصاب","جراحة تجميل","جراحة أورام","أنف وأذن وحنجرة","رمد","نساء وتوليد","جراحة وجه وفكين","مناظير جهاز هضمي"];
+var SPECS=["جراحة عامة","عظام","مسالك","جراحة أطفال","جراحة أوعية دموية","جراحة قلب وصدر","جراحة مخ وأعصاب","جراحة تجميل","جراحة أورام","أنف وأذن وحنجرة","رمد","نساء وتوليد","جراحة وجه وفكين","مناظير جهاز هضمي","تخدير"];
 function hrTpl(){
-  var gov=id("adminGov").value, rec=DATA.govs[gov], hosps=(rec&&rec.hosps)||[];
+  var gov=id("adminGov").value;
+  if(!gov){ id("hrMsg").style.color="#b42318"; id("hrMsg").textContent="اختار المحافظة الأول."; return; }
+  var rec=DATA.govs[gov], hosps=(rec&&rec.hosps)||[];
   var head=["المستشفى","الاسم","التخصص","الدرجة","نوع العمل"];
   var main=[head];
   // قائمة الاختيارات في شيت مخفي
@@ -433,6 +437,7 @@ document.addEventListener("keydown",function(e){
 document.addEventListener("change",function(e){
   if(e.target.id==="hrFile") hrFileChosen(e);
   if(e.target.id==="govSel"){ var eb=id("enterBtn"); if(eb) eb.disabled=!e.target.value; }
+  if(e.target.id==="adminGov"){ var tb=id("hrTplBtn"); if(tb) tb.disabled=!e.target.value; }
   if(e.target.id==="ghTok"){ try{ localStorage.setItem("ghTok", e.target.value); }catch(x){} }
 });
 
