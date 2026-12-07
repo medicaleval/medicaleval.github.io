@@ -2,81 +2,106 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بوابة أدوات المتابعة — الطب العلاجي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سجل العمليات اليومي — الطب العلاجي</title>
+<meta name="description" content="أداة سجل العمليات اليومي للمستشفيات — أوفلاين. اختر محافظتك وحمّل نسختك.">
+<meta name="theme-color" content="#0E4F55">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#0f6e6a;--teal-d:#0a4f4c;--teal-l:#e6f2f1;--gold:#c9a227;--gold-l:#fbf3d9;--ink:#1d2b2a;--muted:#5d6d6b;--line:#d7e1e0;--bg:#f4f7f7;--card:#fff;--err:#b42318;--ok:#137a3d}
+:root{
+--teal:#0E4F55;--teal-2:#13666E;--deep:#08343A;--gold:#C9A227;--gold-soft:#F3E7BF;
+--bg:#F7F4EC;--card:#FFFFFF;--ink:#16232A;--muted:#5B6770;--line:#E3DED1;
+--red:#A63D2F;--red-soft:#FBEAE7;--green:#2E7D5B;--radius:18px;--shadow:0 18px 40px -22px rgba(8,52,58,.45)
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;font-size:16px;line-height:1.6}
-header{background:var(--teal);color:#fff;padding:16px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-header .logo{width:44px;height:44px;border-radius:11px;background:var(--gold);display:grid;place-items:center;font-size:24px;color:var(--teal-d);font-weight:700}
-header h1{font-size:19px;margin:0}
-header .sub{font-size:13.5px;opacity:.9}
-main{max-width:880px;margin:0 auto;padding:18px 16px 70px}
-.tabs{display:flex;gap:8px;margin:18px 0 20px;flex-wrap:wrap}
-.tab{flex:1;min-width:220px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:16px;cursor:pointer;text-align:center;transition:.15s}
-.tab:hover{border-color:var(--teal)}
-.tab.on{border-color:var(--teal);background:var(--teal-l)}
-.tab .ti{font-size:30px}
-.tab b{display:block;color:var(--teal-d);font-size:17px;margin-top:4px}
-.tab span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 6px 24px rgba(0,0,0,.04)}
-.card h2{margin:0 0 6px;color:var(--teal-d);font-size:20px}
-.card p.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
-label{display:flex;flex-direction:column;gap:5px;font-size:14.5px;margin-bottom:14px}
-select,input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;width:100%}
-select:focus,input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:12px 18px;background:var(--teal);color:#fff;font:inherit;font-weight:700;cursor:pointer;width:100%}
-.btn:hover{background:var(--teal-d)}
-.btn[disabled]{opacity:.5;cursor:not-allowed}
-.btn.gold{background:var(--gold);color:var(--teal-d)}
-.msg{color:var(--err);min-height:22px;font-size:13.5px;margin:6px 0 0}
-.steps{counter-reset:s;margin:0;padding:0;list-style:none}
-.steps li{position:relative;padding:8px 44px 8px 0;border-bottom:1px dashed var(--line)}
-.steps li:last-child{border-bottom:0}
-.steps li::before{counter-increment:s;content:counter(s);position:absolute;right:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--teal-l);color:var(--teal-d);font-weight:700;display:grid;place-items:center;font-size:14px}
-.notice{background:var(--gold-l);border:1px solid #f0d58a;border-radius:10px;padding:12px 14px;font-size:14px;margin:14px 0}
-.notice b{color:#7a5b00}
-video{width:100%;border-radius:12px;border:1px solid var(--line);background:#000;margin:6px 0 2px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;font-size:16.5px;line-height:1.75;overflow-x:hidden}
+h1,h2,h3{font-family:Cairo,Tajawal,sans-serif;margin:0;line-height:1.35}
+a{color:var(--teal)}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+.topbar{background:var(--deep);color:#E9E2C9;font-size:13px;text-align:center;padding:7px 16px;font-family:Cairo}
+.topbar b{color:var(--gold)}
+.hero{position:relative;background:linear-gradient(160deg,var(--teal) 0%,var(--deep) 100%);color:#fff;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 82% 8%,rgba(201,162,39,.20),transparent 46%)}
+.hero .wrap{position:relative;z-index:1;padding:26px 18px 42px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Cairo;font-weight:700;font-size:15px;opacity:.96}
+.brand .mk{width:36px;height:36px;border-radius:10px;background:var(--gold);color:var(--deep);display:grid;place-items:center;font-size:20px;font-weight:800}
+.hero h1{font-size:clamp(27px,6.6vw,44px);font-weight:800;margin-top:22px;letter-spacing:-.3px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p.lead{font-size:clamp(16px,4vw,19px);color:#D8E6E4;margin:14px 0 0;max-width:600px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:14px;font-family:Cairo,sans-serif;font-weight:700;font-size:16.5px;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s;width:100%;background:var(--teal);color:#fff}
+.btn:hover{transform:translateY(-1px)}
+.btn.gold,.btn-gold{background:var(--gold);color:#1B1B1B;box-shadow:0 10px 22px -10px rgba(201,162,39,.8)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.wauto{width:auto;min-height:44px;padding:0 18px;font-size:15px}
+main{padding:30px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px;margin-bottom:20px;box-shadow:var(--shadow)}
+.card h2{font-size:22px;color:var(--deep);margin-bottom:4px}
+.kicker{display:inline-block;font-family:Cairo;font-weight:700;font-size:13px;color:var(--teal-2);background:#E3EFEE;padding:3px 13px;border-radius:999px;margin-bottom:12px}
+.kicker.gold{color:#7A5E00;background:var(--gold-soft)}
+.sub{color:var(--muted);margin:0 0 18px;font-size:14.5px}
+label{display:block;font-family:Cairo;font-weight:700;font-size:14.5px;color:var(--deep);margin-bottom:16px}
+select,input[type=password],input[type=file]{display:block;width:100%;font:inherit;margin-top:7px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:#fff}
+select{font-weight:700;font-size:17px;color:var(--deep);background:#FFFDF6;border-color:var(--gold)}
+select:focus,input:focus{outline:3px solid var(--gold-soft);border-color:var(--gold)}
+.hint{color:var(--muted);font-size:13px;margin:-10px 0 14px}
+.msg{min-height:22px;font-size:14px;margin:10px 0 0;color:var(--red);font-weight:700}
+.pill{display:inline-block;background:var(--gold-soft);color:#7A5E00;border-radius:999px;padding:2px 11px;font-size:12.5px;font-family:Cairo;font-weight:700;margin-inline-start:6px}
+.steps{list-style:none;counter-reset:s;margin:12px 0 0;padding:0}
+.steps li{position:relative;background:#FBFAF4;border:1px solid var(--line);border-radius:14px;padding:26px 16px 14px;margin-bottom:14px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;right:16px;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#1B1B1B;font-family:Cairo;font-weight:800;display:grid;place-items:center;font-size:17px;box-shadow:0 6px 14px -6px rgba(201,162,39,.8)}
+.steps li b{color:var(--deep)}
+.notice{background:var(--gold-soft);border:1px solid #E7CF86;border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.8;margin:16px 0;color:#5A4600}
+.notice b{color:#5A4600}
+#videoWrap{margin:4px 0 2px}
+#videoWrap video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000;box-shadow:var(--shadow)}
+.backlink{background:transparent;border:0;color:var(--teal);font-family:Cairo;font-weight:700;cursor:pointer;padding:0;margin-bottom:12px;font-size:15px}
+.ver{color:var(--muted);font-size:12.5px;text-align:center;margin-top:12px}
 .hidden{display:none!important}
-.backlink{background:transparent;border:0;color:var(--teal-d);font:inherit;font-weight:700;cursor:pointer;padding:0;margin-bottom:10px}
-.ver{color:var(--muted);font-size:12px;text-align:center;margin-top:8px}
-footer{max-width:880px;margin:0 auto;padding:16px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);line-height:1.8}
-footer b{color:var(--teal-d)}
-.pill{display:inline-block;background:var(--teal-l);color:var(--teal-d);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;margin-inline-start:6px}
-#busy{position:fixed;inset:0;background:rgba(244,247,247,.85);display:none;place-items:center;z-index:50;font-weight:700;color:var(--teal-d)}
+#get{display:block;position:relative;top:-14px;visibility:hidden}
+footer{background:var(--deep);color:#CFE0DD;text-align:center;padding:28px 18px;font-size:13px;line-height:1.9}
+footer .mk{width:48px;height:48px;border-radius:13px;background:var(--gold);color:var(--deep);display:inline-grid;place-items:center;font-size:25px;font-weight:800;margin-bottom:10px;font-family:Cairo}
+footer b{color:#fff;font-family:Cairo;display:block;font-size:16px;margin-bottom:6px}
+#busy{position:fixed;inset:0;background:rgba(247,244,236,.9);display:none;place-items:center;z-index:50;font-family:Cairo;font-weight:700;color:var(--deep);font-size:17px}
 #busy.on{display:grid}
+@media(min-width:760px){ .btn{width:auto} .hero .cta .btn{min-width:210px} }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">🏥</div>
-  <div><h1>بوابة أدوات المتابعة</h1><div class="sub">الإدارة العامة للطب العلاجي — مديرية الشئون الصحية بأسيوط · medicalevaluationegy</div></div>
-</header>
-<main>
-  <div class="tabs" id="tabs">
-    <button class="tab on" data-tool="ops"><span class="ti">✂️</span><b>سجل العمليات اليومي</b><span>تسجيل العمليات اليومية للمستشفيات</span></button>
-    <button class="tab" data-tool="stat"><span class="ti">📊</span><b>الإحصاء الشهري</b><span>إدخال إحصاء المستشفى الشهري</span></button>
+<div class="topbar">منصة أدوات المتابعة · <b>medicalevaluationegy</b></div>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><span class="mk">✂</span><span>سجل العمليات اليومي</span></div>
+    <h1>سجّل عمليات المستشفى <em>يوم بيوم</em>، من غير نت</h1>
+    <p class="lead">أداة واحدة أوفلاين لكل مستشفى: اختار محافظتك، حمّل نسختك، وابدأ تسجّل. الأطباء بيتحدّثوا مركزيًا من المديرية.</p>
+    <div class="cta"><a class="btn gold" href="#get">⬇️ حمّل أداتك</a></div>
   </div>
+</header>
+<main class="wrap">
+  <a id="get"></a>
 
-  <!-- بوابة الباسوورد -->
+  <!-- تحميل الأداة -->
   <div class="card" id="gateCard">
-    <h2 id="gateTitle"></h2>
-    <p class="sub">اختر محافظتك عشان تحمّل النسخة الخاصة بيها.</p>
+    <span class="kicker">للمستشفيات</span>
+    <h2 id="gateTitle">سجل العمليات اليومي</h2>
+    <p class="sub">اختار محافظتك عشان تحمّل النسخة الخاصة بيها، بمستشفياتها وأطبائها جاهزين جواها.</p>
     <label>المحافظة<select id="govSel"></select></label>
-    <button class="btn" id="enterBtn">متابعة</button>
+    <button class="btn" id="enterBtn" disabled>متابعة</button>
     <p class="msg" id="gateMsg"></p>
   </div>
 
   <!-- الصفحة التعريفية + التحميل -->
   <div class="card hidden" id="introCard">
     <button class="backlink" id="backBtn">↩ رجوع / تغيير المحافظة</button>
+    <span class="kicker">نسختك جاهزة</span>
     <h2 id="introTitle"></h2>
     <p class="sub" id="introGov"></p>
 
     <div id="videoWrap"></div>
 
-    <h3 style="color:var(--teal-d);margin:14px 0 6px">الخطوات</h3>
+    <h3 style="color:var(--deep);margin:18px 0 2px;font-size:18px">الخطوات</h3>
     <ol class="steps" id="steps"></ol>
 
     <div class="notice" id="updateNotice"></div>
@@ -87,7 +112,8 @@ footer b{color:var(--teal-d)}
 
   <!-- إدارة القوى البشرية (للمديرية) -->
   <div class="card" id="adminCard">
-    <h2>تحديث القوى البشرية <span class="pill">للمديرية فقط</span></h2>
+    <span class="kicker gold">للمديرية فقط</span>
+    <h2>تحديث القوى البشرية</h2>
     <p class="sub">أسماء الأطباء بتتنشر مركزيًا على البوابة، فتظهر للمستشفيات على طول مع رسالة «تحديث مطلوب» في نسخهم القديمة.</p>
     <div id="adminGate">
       <label>باسوورد المديرية<input type="password" id="adminPw" dir="ltr" autocomplete="off" placeholder="باسوورد التجميع"></label>
@@ -96,28 +122,28 @@ footer b{color:var(--teal-d)}
     </div>
     <div id="adminBody" class="hidden">
       <label>المحافظة<select id="adminGov"></select></label>
-      <label>مفتاح النشر (GitHub Token)
-        <input type="password" id="ghTok" dir="ltr" autocomplete="off" placeholder="ghp_... (مرة واحدة، بيتحفظ في المتصفح)"></label>
-      <p class="hint" style="margin:-8px 0 10px">المفتاح بيتحفظ في المتصفح ده بس. لو مش معاك، شوف دليل «مفتاح النشر».</p>
+      <label>مفتاح النشر (GitHub Token)<input type="password" id="ghTok" dir="ltr" autocomplete="off" placeholder="ghp_... (مرة واحدة، بيتحفظ في المتصفح)"></label>
+      <p class="hint">المفتاح بيتحفظ في المتصفح ده بس. لو مش معاك، شوف دليل «مفتاح النشر».</p>
 
-      <ol class="steps" style="margin:10px 0 4px">
-        <li><b>حمّل النموذج الفاضي</b> (إكسل) — بينزل جاهز بأسماء مستشفيات المحافظة.
-          <div style="margin-top:8px"><button class="btn gold" id="hrTplBtn" style="width:auto;padding:9px 16px">⬇️ حمّل نموذج القوى البشرية الفاضي</button></div></li>
+      <ol class="steps">
+        <li><b>حمّل النموذج الفاضي</b> (إكسل) — بينزل جاهز بأسماء مستشفيات المحافظة وقوائم منسدلة.
+          <div style="margin-top:10px"><button class="btn gold wauto" id="hrTplBtn">⬇️ حمّل نموذج القوى البشرية الفاضي</button></div></li>
         <li><b>املأه</b> — لكل طبيب: المستشفى / الاسم / التخصص / الدرجة / نوع العمل.</li>
         <li><b>ارفعه هنا تاني</b> بعد ما تخلّص:
-          <div style="margin-top:8px"><input type="file" id="hrFile" accept=".xlsx"></div></li>
+          <div style="margin-top:10px"><input type="file" id="hrFile" accept=".xlsx"></div></li>
         <li><b>انشر على البوابة</b> — الأسماء بتتكتب على البوابة مباشرة، وأي رفع جديد بيلغي الأقدم.</li>
         <li>المستشفيات بتحمّل النسخة المحدّثة من البوابة، واللي عندهم نسخة قديمة بتظهرلهم رسالة «تحديث مطلوب».</li>
       </ol>
-      <p class="msg" id="hrMsg" style="color:var(--teal-d)"></p>
+      <p class="msg" id="hrMsg" style="color:var(--teal-2)"></p>
       <button class="btn" id="hrGenBtn" disabled>انشر على البوابة</button>
       <div class="notice" style="margin-top:14px"><b>ملاحظة:</b> مفتاح النشر زيّه زي الباسوورد — متحطّهوش في رسالة عامة. محفوظ في المتصفح ده بس؛ لو غيّرت الجهاز، دخّله تاني.</div>
     </div>
   </div>
 </main>
 <footer>
-  <b>بوابة أدوات المتابعة</b> — إعداد: medicalevaluationegy، الإدارة العامة للطب العلاجي، مديرية الشئون الصحية بأسيوط.<br>
-  © 2026 جميع الحقوق محفوظة — غير مصرّح بالنسخ أو التعديل بدون إذن. التحديثات كلها على البوابة دي؛ للأحدث دايمًا ارجع لنفس اللينك.
+  <div class="mk">✓</div>
+  <b>medicalevaluationegy</b>
+  © 2026 — جميع الحقوق محفوظة. التحديثات كلها على البوابة؛ للأحدث دايمًا ارجع لنفس اللينك.
 </footer>
 <div id="busy">… بجهّز النسخة، استنى شوية</div>
 
@@ -176,14 +202,16 @@ function today(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth(
 
 function fillGovSelects(){
   var opts = Object.keys(DATA.govs).map(function(g){ return '<option>'+esc(g)+'</option>'; }).join("");
-  id("govSel").innerHTML = opts; id("adminGov").innerHTML = opts;
+  id("govSel").innerHTML = '<option value="" selected disabled>— اختر محافظتك الأول —</option>'+opts;
+  id("adminGov").innerHTML = opts;
 }
 function setTool(t){
-  cur=t; curGov="";
-  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){ b.classList.toggle("on", b.getAttribute("data-tool")===t); });
-  id("gateTitle").textContent = TOOLS[t].title;
+  cur=t||"ops"; curGov="";
+  id("gateTitle").textContent = TOOLS[cur].title;
   id("gateCard").classList.remove("hidden"); id("introCard").classList.add("hidden");
   id("gateMsg").textContent="";
+  var gs=id("govSel"); if(gs) gs.selectedIndex=0;
+  var eb=id("enterBtn"); if(eb) eb.disabled=true;
 }
 function tryEnter(){
   var g=id("govSel").value, rec=DATA.govs[g]; if(!rec) return;
@@ -391,7 +419,6 @@ function hrTpl(){
 
 // ---------- ربط الأحداث ----------
 document.addEventListener("click",function(e){
-  var tb=e.target.closest(".tab"); if(tb){ setTool(tb.getAttribute("data-tool")); return; }
   if(e.target.id==="enterBtn") tryEnter();
   if(e.target.id==="backBtn") setTool(cur);
   if(e.target.id==="dlBtn") doDownload();
@@ -405,6 +432,7 @@ document.addEventListener("keydown",function(e){
 });
 document.addEventListener("change",function(e){
   if(e.target.id==="hrFile") hrFileChosen(e);
+  if(e.target.id==="govSel"){ var eb=id("enterBtn"); if(eb) eb.disabled=!e.target.value; }
   if(e.target.id==="ghTok"){ try{ localStorage.setItem("ghTok", e.target.value); }catch(x){} }
 });
 
