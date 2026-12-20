@@ -270,6 +270,12 @@
   .report-committees-table th{background:var(--bg);font-weight:700;}
   .area-status-dept{margin-bottom:8px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:#fff;}
   .area-status-dept summary{cursor:pointer;font-weight:700;font-size:13.5px;padding:4px 0;}
+  .dept-merged{padding:6px 10px;margin-bottom:6px;}
+  .dept-merged summary{list-style:none;display:flex;align-items:center;gap:10px;}
+  .dept-merged summary::-webkit-details-marker{display:none;}
+  .dept-merged .dm-name{flex:1;}
+  .dept-merged .dm-arrow{font-size:11px;color:var(--brand,#0E6E6E);transition:transform .2s;display:inline-block;}
+  .dept-merged[open] .dm-arrow{transform:rotate(-90deg);}
   .area-status-row{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 4px;border-top:1px solid var(--bg);}
   .area-status-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
   .area-status-full .area-status-dot{background:#1C8A5E;}
@@ -6442,8 +6448,11 @@ function renderDashboard(){
         <span class="area-status-txt">غير مفعّلة</span>
       </div>`).join("");
     const totalCount = (d.areaIdxs||[]).length + (d.inactiveAreaIdxs||[]).length;
-    return `<details class="area-status-dept">
-      <summary>${esc(d.name)}</summary>
+    const pct = (typeof d.pct==='number') ? d.pct : null;
+    const color = pct===null ? "#C7CDD6" : (pct<50?"#D1382D":(pct<75?"#C8790A":"#1C8A5E"));
+    const pctLbl = !(d.areaIdxs||[]).length ? 'غير مفعّل' : (pct===null?'لم يبدأ':pct+'%');
+    return `<details class="area-status-dept dept-merged">
+      <summary><span class="dm-arrow">◀</span><span class="dm-name">${esc(d.name)}</span><span class="bar-track"><span class="bar-fill" style="display:block;width:${pct==null?0:pct}%;background:${color};"></span></span><span class="dept-pct-label">${pctLbl}</span></summary>
       <div class="p-muted" style="padding:4px 4px 2px;font-size:12px;">${(d.areaIdxs||[]).length} مفعّلة من ${totalCount}</div>
       ${activeRows ? `<div class="area-status-subhead">مفعّلة</div>${activeRows}` : ""}
       ${inactiveRows ? `<div class="area-status-subhead">غير مفعّلة</div>${inactiveRows}` : ""}
@@ -6466,12 +6475,8 @@ function renderDashboard(){
       <div class="p-muted">${SHOW_ITEM_TOTALS ? `تم تقييم ${overall.answered} من ${overall.totalItems} بندًا` : `تم تقييم ${overall.answered} بندًا`} (${overall.zeros} بند بدرجة صفر)</div>
     </div>
     <div class="card">
-      <h2 class="section-title brand">ترتيب الأقسام حسب النسبة</h2>
-      ${rowsHtml}
-    </div>
-    <div class="card">
-      <h2 class="section-title brand">📍 حالة فحص المناطق (لكل قسم)</h2>
-      <p class="p-muted" style="margin-top:-6px;margin-bottom:10px;">دوس على اسم القسم عشان تشوف كل مناطقه — إيه اللي اتفحص وإيه اللي لسه، عشان تبلغ المقيّم يستوفي الناقص.</p>
+      <h2 class="section-title brand">نسب الأقسام وحالة فحص المناطق</h2>
+      <p class="p-muted" style="margin-top:-6px;margin-bottom:10px;">اضغط على السهم جنب القسم عشان تشوف مناطقه — إيه اللي اتفحص وإيه اللي لسه.</p>
       ${areaStatusHtml}
     </div>
     ${criticalHtml}
@@ -7665,7 +7670,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-20.2";
+var APP_BUILD = "2026-12-20.3";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
