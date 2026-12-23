@@ -313,6 +313,10 @@
   .eq-f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted,#5B6472);min-width:0;}
   .eq-f input,.eq-f textarea{width:100%;box-sizing:border-box;}
   .eq-seg{display:flex;gap:4px;}
+  .eq-fields:has(.eq-seg5){grid-template-columns:1fr 1fr;}
+  .eq-fields .eq-f:has(.eq-seg5){grid-column:1/-1;order:3;}
+  .eq-seg5{flex-wrap:wrap;}
+  .eq-seg5 .eq-seg-btn{flex:1 1 18%;min-width:86px;white-space:nowrap;}
   .eq-seg-btn{flex:1;border:1.5px solid #cfdcdf;background:#fff;border-radius:9px;padding:8px 4px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:#45545a;}
   .eq-seg-btn.on-ok{background:#e3f5ea;border-color:#2e9b5f;color:#1d6b40;}
   .eq-seg-btn.on-new{background:#e8f0fe;border-color:#1a56db;color:#1a56db;}
@@ -6288,7 +6292,7 @@ function renderEquipmentCard(idx, entry){
     const label = rows.length ? `عرض التفاصيل (${rows.length})` : 'عرض التفاصيل';
     return `<button class="secondary-btn no-print eq-det-btn" data-action="openEquipmentDetails" data-idx="${idx}" data-key="${esc(key)}">${label}</button>`;
   };
-  const seg = (cur, onTpl)=>`<div class="eq-seg">${[['يعمل بكفاءة','✔ يعمل'],['معطل','✖ معطل'],['تحت التكهين','⛔ تحت التكهين'],['مستغنى عنه','○ مستغنى عنه'],['جديد غير مُفعّل','✦ جديد غير مُفعّل']].map(([v,t])=>`<button type="button" class="eq-seg-btn ${cur===v?(v==='معطل'?'on-bad':((v==='تحت التكهين'||v==='مستغنى عنه')?'on-scrap':(v==='جديد غير مُفعّل'?'on-new':'on-ok'))):''}" data-v="${v}" onclick="${onTpl}">${t}</button>`).join("")}</div>`;
+  const seg = (cur, onTpl)=>`<div class="eq-seg eq-seg5">${[['يعمل بكفاءة','✔ يعمل'],['معطل','✖ معطل'],['تحت التكهين','⛔ تحت التكهين'],['مستغنى عنه','○ مستغنى عنه'],['جديد غير مُفعّل','✦ جديد غير مُفعّل']].map(([v,t])=>`<button type="button" class="eq-seg-btn ${cur===v?(v==='معطل'?'on-bad':((v==='تحت التكهين'||v==='مستغنى عنه')?'on-scrap':(v==='جديد غير مُفعّل'?'on-new':'on-ok'))):''}" data-v="${v}" onclick="${onTpl}">${t}</button>`).join("")}</div>`;
   const fields = (countVal, totalVal, statusVal, onCount, onTotal, onSeg)=>`
       <div class="eq-fields">
         <label class="eq-f"><span>العدد</span><input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(countVal||"")}" oninput="${onCount}" /></label>
@@ -7774,7 +7778,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-23.7";
+var APP_BUILD = "2026-12-23.8";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
