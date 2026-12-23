@@ -2033,7 +2033,7 @@ function renderEquipmentDetailsModal(){
     ? ((response.equipExtra||[])[parseInt(key.slice(6),10)]||{}).label || 'جهاز مُضاف'
     : key;
   const fieldNames = ['part','brand','model','serial','faultDate','maintDate','note'];
-  const fieldLabels = ['الجزء المعطل (لو الجهاز شغال والعطل في ملحق — مثال: البروب)','الماركة','الموديل','رقم السيريال','تاريخ العطل','تاريخ آخر مذكرة صيانة','ملاحظات (سبب العطل، الإجراء المتخذ…)'];
+  const fieldLabels = ['الجزء المعطل','الماركة','الموديل','رقم السيريال','تاريخ العطل','تاريخ آخر مذكرة صيانة','ملاحظات (سبب العطل، الإجراء المتخذ…)'];
   const rowsHtml = rows.map((r,ri)=>`
     <div class="eqd-item">
       <div class="eq-head"><b>${esc(deviceLabel)} — جهاز ${ri+1}</b>
@@ -2041,7 +2041,7 @@ function renderEquipmentDetailsModal(){
       <div class="eqd-grid">
       ${fieldNames.map((fn,fi)=>{ if(fn==='part' && false) return '';
         const isDate = fn==='faultDate' || fn==='maintDate';
-        if(fn==='part') return `<label class="eq-f eqd-wide"><span>${esc(fieldLabels[fi])}</span><input class="field-input" type="text" style="font-size:13px;" placeholder="اتركه فاضي لو الجهاز كله معطل" value="${esc(r.part||'')}" oninput="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'part',this.value)" /></label>`;
+        if(fn==='part') return `<label class="eq-f eqd-wide"><span>${esc(fieldLabels[fi])}</span><input class="field-input" type="text" style="font-size:13px;" placeholder="فارغ = الجهاز كله" value="${esc(r.part||'')}" oninput="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'part',this.value)" /></label>`;
         if(fn==='note') return `<label class="eq-f eqd-wide"><span>${esc(fieldLabels[fi])}</span><textarea class="field-input auto-grow" rows="2" style="font-size:13px;" oninput="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'note',this.value); autoGrowTextarea(this);">${esc(r.note||'')}</textarea></label>`;
         return `<label class="eq-f"><span>${esc(fieldLabels[fi])}</span><input class="field-input" type="${isDate?'date':'text'}" style="font-size:13px;" value="${esc(r[fn]||'')}" oninput="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'${fn}',this.value)" /></label>`;
       }).join("")}
@@ -2052,7 +2052,7 @@ function renderEquipmentDetailsModal(){
     <div class="modal-box ref-table-modal-box">
       <div class="modal-title brand">تفاصيل الأجهزة — ${esc(deviceLabel)}</div>
       <div class="note-label" style="margin-top:4px;"><span class="note-tag">جدول</span> الأجهزة المعطلة</div>
-      <div class="p-tiny" style="margin:4px 0 8px;">سجّل هنا كل جهاز معطل، أو جهاز شغال وفيه جزء معطل (زي بروب الإيكو). كل جهاز تسجله هنا بيتحسب «معطل» في التقرير ولوحة القيادة.</div>
+      <div class="p-tiny" style="margin:4px 0 8px;">الجهاز المسجّل هنا يُحسب معطلًا.</div>
       <div class="eqd-list">
         ${rowsHtml || '<p class="p-tiny" style="margin:6px 0;">لسه مفيش أجهزة مُضافة — دوس "إضافة جهاز" تحت.</p>'}
       </div>
@@ -6264,7 +6264,7 @@ function renderEquipmentCard(idx, entry){
         <label class="eq-f"><span>الإجمالي بالقسم</span><input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(totalVal||"")}" oninput="${onTotal}" /></label>
       </div>`;
   const gapHint = (count,total,status,key)=>{ const c=parseInt(count,10), t=parseInt(total,10); const has=((deviceDetails[key]&&deviceDetails[key].rows)||[]).length;
-    return (!isNaN(c)&&!isNaN(t)&&t>c&&status!=='معطل'&&!has) ? `<div class="p-tiny no-print" style="color:#B54708;margin-top:4px;">⚠️ العدد أقل من الإجمالي بـ ${t-c} — لو فيه أجهزة معطلة سجّلها من «عرض التفاصيل» عشان تتحسب معطلة.</div>` : ''; };
+    return (!isNaN(c)&&!isNaN(t)&&t>c&&status!=='معطل'&&!has) ? `<div class="p-tiny no-print" style="color:#B54708;margin-top:4px;">⚠️ ناقص ${t-c} — سجّل المعطل في «عرض التفاصيل»</div>` : ''; };
   const rowsHtml = items.map(label => `
     <div class="eq-item">
       <div class="eq-head"><b>${esc(label)}</b>${detailsBtn(label)}</div>${gapHint(counts[label],totals[label],statuses[label],label)}
@@ -7739,7 +7739,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-23.1";
+var APP_BUILD = "2026-12-23.2";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
