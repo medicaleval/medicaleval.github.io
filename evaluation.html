@@ -1318,29 +1318,35 @@ function devicesFaultAll(){
   return out;
 }
 function brokenDevicesText(){
-  const list=brokenDevicesAll(); const v=state.visit||{};
-  if(!list.length) return '';
-  const lines=['*الأجهزة المعطلة — '+(v.hospital||'')+'*','تاريخ المرور: '+(fmtVisitDate(v)||'—'),''];
-  list.forEach((u,i)=>{
-    lines.push((i+1)+') *'+u.label+(u.part?' — '+u.part:'')+'* ('+u.area+')'+(u.status==='تحت التكهين'?' — تحت التكهين':''));
-    const d=[]; if(u.brand||u.model) d.push([u.brand,u.model].filter(Boolean).join(' ')); if(u.serial) d.push('سيريال '+u.serial);
-    if(u.faultDate) d.push('تاريخ العطل '+u.faultDate); if(u.maintDate) d.push('آخر مذكرة صيانة '+u.maintDate); if(u.contract) d.push('عقد صيانة: '+u.contract);
-    if(u.count && u.count!=='1') d.unshift('العدد '+u.count);
-    if(d.length) lines.push('   '+d.join(' — '));
-    if(u.note) lines.push('   '+u.note);
-  });
+  const broken=brokenDevicesAll(), fresh=newDevicesAll(); const v=state.visit||{};
+  if(!broken.length && !fresh.length) return '';
+  const lines=['*الأجهزة — '+(v.hospital||'')+'*','تاريخ المرور: '+(fmtVisitDate(v)||'—')];
+  const block=(title,list)=>{
+    if(!list.length) return;
+    lines.push('','*'+title+' ('+list.length+')*');
+    list.forEach((u,i)=>{
+      lines.push((i+1)+') *'+u.label+(u.part?' — '+u.part:'')+'* ('+u.area+')'+(u.status==='تحت التكهين'?' — تحت التكهين':''));
+      const d=[]; if(u.brand||u.model) d.push([u.brand,u.model].filter(Boolean).join(' ')); if(u.serial) d.push('سيريال '+u.serial);
+      if(u.faultDate) d.push('تاريخ العطل '+u.faultDate); if(u.maintDate) d.push('آخر مذكرة صيانة '+u.maintDate); if(u.contract) d.push('عقد صيانة: '+u.contract);
+      if(u.count && u.count!=='1') d.unshift('العدد '+u.count);
+      if(d.length) lines.push('   '+d.join(' — '));
+      if(u.note) lines.push('   '+u.note);
+    });
+  };
+  block('🔴 الأجهزة المعطلة',broken);
+  block('✦ أجهزة جديدة لم تُشغَّل',fresh);
   return lines.join('\n');
 }
 function copyBrokenDevices(){
-  const t=brokenDevicesText(); if(!t){ showToast('لا توجد أجهزة معطلة مسجلة'); return; }
-  const done=()=>showToast('اتنسخت قائمة الأجهزة المعطلة — الصقها في واتساب');
+  const t=brokenDevicesText(); if(!t){ showToast('لا توجد أجهزة مسجلة'); return; }
+  const done=()=>showToast('اتنسخت قائمة الأجهزة — الصقها في واتساب');
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>{ prompt('انسخ النص:',t); });
   else prompt('انسخ النص:',t);
 }
 function newDevicesReportHtml(){
   const list=newDevicesAll(); if(!list.length) return '';
   return `<div class="report-section" style="margin-top:18px;">
-    <div class="report-section-title">✦ أجهزة جديدة لم تُشغَّل (${list.length})</div>
+    <div class="report-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">✦ أجهزة جديدة لم تُشغَّل (${list.length})${brokenDevicesAll().length?'':'<button type="button" class="secondary-btn no-print" onclick="copyBrokenDevices()">📋 نسخ للواتساب</button>'}</div>
     <table class="report-committees-table"><thead><tr><th>القسم</th><th>الجهاز</th><th>العدد</th><th>الماركة / الموديل</th><th>السيريال</th><th>ملاحظات</th></tr></thead>
     <tbody>${list.map(u=>`<tr><td>${esc(u.area)}</td><td>${esc(u.label)}${u.part?' — '+esc(u.part):''}</td><td>${esc(u.count)||'—'}</td><td>${esc([u.brand,u.model].filter(Boolean).join(' / '))||'—'}</td><td>${esc(u.serial)||'—'}</td><td>${esc(u.note)||'—'}</td></tr>`).join('')}</tbody></table>
   </div>`;
@@ -7778,7 +7784,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-23.8";
+var APP_BUILD = "2026-12-23.9";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
