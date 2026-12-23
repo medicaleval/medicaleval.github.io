@@ -315,6 +315,7 @@
   .eq-seg{display:flex;gap:4px;}
   .eq-seg-btn{flex:1;border:1.5px solid #cfdcdf;background:#fff;border-radius:9px;padding:8px 4px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:#45545a;}
   .eq-seg-btn.on-ok{background:#e3f5ea;border-color:#2e9b5f;color:#1d6b40;}
+  .eq-seg-btn.on-new{background:#e8f0fe;border-color:#1a56db;color:#1a56db;}
   .eq-seg-btn.on-scrap{background:#eceff1;border-color:#607d8b;color:#37474f;}
   .eq-seg-btn.on-bad{background:#fdeaea;border-color:#c0392b;color:#9b2a1f;}
   .eq-det-btn{padding:6px 10px;font-size:11.5px;white-space:nowrap;}
@@ -1288,9 +1289,9 @@ function equipFaultUnits(entry, r){
   const out=[]; if(!r) return out;
   const dd=r.deviceDetails||{};
   const one=(label,count,status,total,key)=>{
-    const rows=((dd[key]&&dd[key].rows)||[]).filter(x=>x&&(x.contract||x.part||x.brand||x.model||x.serial||x.faultDate||x.maintDate||x.note));
-    if(rows.length){ rows.forEach(x=>out.push({label,part:x.part||'',count:'1',status:status==='تحت التكهين'?status:'معطل',brand:x.brand||'',model:x.model||'',serial:x.serial||'',faultDate:x.faultDate||'',maintDate:x.maintDate||'',contract:x.contract||'',note:x.note||''})); }
-    else if(status==='معطل'){ out.push({label,part:'',count:count||total||'',status,brand:'',model:'',serial:'',faultDate:'',maintDate:'',note:''}); }
+    const rows=((dd[key]&&dd[key].rows)||[]).filter(x=>x&&(x.qty||x.contract||x.part||x.brand||x.model||x.serial||x.faultDate||x.maintDate||x.note));
+    if(rows.length){ rows.forEach(x=>out.push({label,part:x.part||'',count:String(x.qty||'1'),status:(status==='تحت التكهين'||status==='جديد غير مُفعّل')?status:'معطل',brand:x.brand||'',model:x.model||'',serial:x.serial||'',faultDate:x.faultDate||'',maintDate:x.maintDate||'',contract:x.contract||'',note:x.note||''})); }
+    else if(status==='معطل'||status==='جديد غير مُفعّل'){ out.push({label,part:'',count:count||total||'',status,brand:'',model:'',serial:'',faultDate:'',maintDate:'',note:''}); }
   };
   entry.slice(3).forEach(l=>one(l,(r.counts||{})[l],(r.statuses||{})[l],(r.totals||{})[l],l));
   (r.equipExtra||[]).forEach((ex,ei)=>{ if(ex) one(ex.label||'جهاز مُضاف',ex.count,ex.status,ex.total,'extra:'+ei); });
@@ -1299,7 +1300,9 @@ function equipFaultUnits(entry, r){
 function inspectorCount(){ try{ return uniquePeople(reportTeamSets()).length; }catch(e){ return 1; } }
 function inspectorLabel(){ return inspectorCount()>1 ? 'القائمون بالمرور' : 'القائم بالمرور'; }
 
-function brokenDevicesAll(){
+function brokenDevicesAll(){ return devicesFaultAll().filter(u=>u.status!=='جديد غير مُفعّل'); }
+function newDevicesAll(){ return devicesFaultAll().filter(u=>u.status==='جديد غير مُفعّل'); }
+function devicesFaultAll(){
   const out=[];
   (DATA.entries||[]).forEach((entry,idx)=>{
     if(!entry || entry[1]!=='equipment') return;
@@ -1318,7 +1321,7 @@ function brokenDevicesText(){
     lines.push((i+1)+') *'+u.label+(u.part?' — '+u.part:'')+'* ('+u.area+')'+(u.status==='تحت التكهين'?' — تحت التكهين':''));
     const d=[]; if(u.brand||u.model) d.push([u.brand,u.model].filter(Boolean).join(' ')); if(u.serial) d.push('سيريال '+u.serial);
     if(u.faultDate) d.push('تاريخ العطل '+u.faultDate); if(u.maintDate) d.push('آخر مذكرة صيانة '+u.maintDate); if(u.contract) d.push('عقد صيانة: '+u.contract);
-    if(!u.part && u.count && u.count!=='1') d.unshift('العدد '+u.count);
+    if(u.count && u.count!=='1') d.unshift('العدد '+u.count);
     if(d.length) lines.push('   '+d.join(' — '));
     if(u.note) lines.push('   '+u.note);
   });
@@ -1329,6 +1332,14 @@ function copyBrokenDevices(){
   const done=()=>showToast('اتنسخت قائمة الأجهزة المعطلة — الصقها في واتساب');
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>{ prompt('انسخ النص:',t); });
   else prompt('انسخ النص:',t);
+}
+function newDevicesReportHtml(){
+  const list=newDevicesAll(); if(!list.length) return '';
+  return `<div class="report-section" style="margin-top:18px;">
+    <div class="report-section-title">✦ أجهزة جديدة لم تُشغَّل (${list.length})</div>
+    <table class="report-committees-table"><thead><tr><th>القسم</th><th>الجهاز</th><th>العدد</th><th>الماركة / الموديل</th><th>السيريال</th><th>ملاحظات</th></tr></thead>
+    <tbody>${list.map(u=>`<tr><td>${esc(u.area)}</td><td>${esc(u.label)}${u.part?' — '+esc(u.part):''}</td><td>${esc(u.count)||'—'}</td><td>${esc([u.brand,u.model].filter(Boolean).join(' / '))||'—'}</td><td>${esc(u.serial)||'—'}</td><td>${esc(u.note)||'—'}</td></tr>`).join('')}</tbody></table>
+  </div>`;
 }
 function brokenDevicesReportHtml(){
   const list=brokenDevicesAll(); if(!list.length) return '';
@@ -2034,8 +2045,8 @@ function renderEquipmentDetailsModal(){
   const deviceLabel = key.startsWith('extra:')
     ? ((response.equipExtra||[])[parseInt(key.slice(6),10)]||{}).label || 'جهاز مُضاف'
     : key;
-  const fieldNames = ['part','brand','model','serial','faultDate','maintDate','contract','note'];
-  const fieldLabels = ['الجزء المعطل','الماركة','الموديل','رقم السيريال','تاريخ العطل','تاريخ آخر مذكرة صيانة','عقد صيانة','ملاحظات (سبب العطل، الإجراء المتخذ…)'];
+  const fieldNames = ['part','qty','brand','model','serial','faultDate','maintDate','contract','note'];
+  const fieldLabels = ['الجزء المعطل','العدد','الماركة','الموديل','رقم السيريال','تاريخ العطل','تاريخ آخر مذكرة صيانة','عقد صيانة','ملاحظات (سبب العطل، الإجراء المتخذ…)'];
   const rowsHtml = rows.map((r,ri)=>`
     <div class="eqd-item">
       <div class="eq-head"><b>${esc(deviceLabel)} — جهاز ${ri+1}</b>
@@ -2044,6 +2055,7 @@ function renderEquipmentDetailsModal(){
       ${fieldNames.map((fn,fi)=>{ if(fn==='part' && false) return '';
         const isDate = fn==='faultDate' || fn==='maintDate';
         if(fn==='part') return `<label class="eq-f eqd-wide"><span>${esc(fieldLabels[fi])}</span><input class="field-input" type="text" style="font-size:13px;" placeholder="فارغ = الجهاز كله" value="${esc(r.part||'')}" oninput="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'part',this.value)" /></label>`;
+        if(fn==='qty') return `<label class="eq-f"><span>${esc(fieldLabels[fi])}</span><input class="fg-input" type="number" inputmode="numeric" min="1" step="1" placeholder="1" value="${esc(r.qty||'')}" oninput="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'qty',this.value)" /></label>`;
         if(fn==='contract') return `<label class="eq-f"><span>${esc(fieldLabels[fi])}</span><select class="field-input" style="font-size:13px;" onchange="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'contract',this.value)">${['','نعم','لا'].map(o=>`<option value="${o}" ${(r.contract||'')===o?'selected':''}>${o||'—'}</option>`).join('')}</select></label>`;
         if(fn==='note') return `<label class="eq-f eqd-wide"><span>${esc(fieldLabels[fi])}</span><textarea class="field-input auto-grow" rows="2" style="font-size:13px;" oninput="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'note',this.value); autoGrowTextarea(this);">${esc(r.note||'')}</textarea></label>`;
         return `<label class="eq-f"><span>${esc(fieldLabels[fi])}</span><input class="field-input" type="${isDate?'date':'text'}" style="font-size:13px;" value="${esc(r[fn]||'')}" oninput="onEquipmentDetailRow('${idx}','${esc(key)}',${ri},'${fn}',this.value)" /></label>`;
@@ -2055,7 +2067,7 @@ function renderEquipmentDetailsModal(){
     <div class="modal-box ref-table-modal-box">
       <div class="modal-title brand">تفاصيل الأجهزة — ${esc(deviceLabel)}</div>
       <div class="note-label" style="margin-top:4px;"><span class="note-tag">جدول</span> الأجهزة المعطلة</div>
-      <div class="p-tiny" style="margin:4px 0 8px;">الجهاز المسجّل هنا يُحسب معطلًا.</div>
+      <div class="p-tiny" style="margin:4px 0 8px;">الجهاز المسجّل هنا يُحسب معطلًا، إلا لو حالته «جديد غير مُفعّل».</div>
       <div class="eqd-list">
         ${rowsHtml || '<p class="p-tiny" style="margin:6px 0;">لسه مفيش أجهزة مُضافة — دوس "إضافة جهاز" تحت.</p>'}
       </div>
@@ -6276,7 +6288,7 @@ function renderEquipmentCard(idx, entry){
     const label = rows.length ? `عرض التفاصيل (${rows.length})` : 'عرض التفاصيل';
     return `<button class="secondary-btn no-print eq-det-btn" data-action="openEquipmentDetails" data-idx="${idx}" data-key="${esc(key)}">${label}</button>`;
   };
-  const seg = (cur, onTpl)=>`<div class="eq-seg">${[['يعمل بكفاءة','✔ يعمل'],['معطل','✖ معطل'],['تحت التكهين','⛔ تحت التكهين'],['مستغنى عنه','○ مستغنى عنه']].map(([v,t])=>`<button type="button" class="eq-seg-btn ${cur===v?(v==='معطل'?'on-bad':((v==='تحت التكهين'||v==='مستغنى عنه')?'on-scrap':'on-ok')):''}" data-v="${v}" onclick="${onTpl}">${t}</button>`).join("")}</div>`;
+  const seg = (cur, onTpl)=>`<div class="eq-seg">${[['يعمل بكفاءة','✔ يعمل'],['معطل','✖ معطل'],['تحت التكهين','⛔ تحت التكهين'],['مستغنى عنه','○ مستغنى عنه'],['جديد غير مُفعّل','✦ جديد غير مُفعّل']].map(([v,t])=>`<button type="button" class="eq-seg-btn ${cur===v?(v==='معطل'?'on-bad':((v==='تحت التكهين'||v==='مستغنى عنه')?'on-scrap':(v==='جديد غير مُفعّل'?'on-new':'on-ok'))):''}" data-v="${v}" onclick="${onTpl}">${t}</button>`).join("")}</div>`;
   const fields = (countVal, totalVal, statusVal, onCount, onTotal, onSeg)=>`
       <div class="eq-fields">
         <label class="eq-f"><span>العدد</span><input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(countVal||"")}" oninput="${onCount}" /></label>
@@ -6284,7 +6296,7 @@ function renderEquipmentCard(idx, entry){
         <label class="eq-f"><span>الإجمالي بالقسم</span><input class="fg-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(totalVal||"")}" oninput="${onTotal}" /></label>
       </div>`;
   const gapHint = (count,total,status,key)=>{ const c=parseInt(count,10), t=parseInt(total,10); const has=((deviceDetails[key]&&deviceDetails[key].rows)||[]).length;
-    return (!isNaN(c)&&!isNaN(t)&&t>c&&status!=='معطل'&&!has) ? `<div class="p-tiny no-print" style="color:#B54708;margin-top:4px;">⚠️ ناقص ${t-c} — سجّل المعطل في «عرض التفاصيل»</div>` : ''; };
+    return (!isNaN(c)&&!isNaN(t)&&t>c&&status!=='معطل'&&status!=='جديد غير مُفعّل'&&!has) ? `<div class="p-tiny no-print" style="color:#B54708;margin-top:4px;">⚠️ ناقص ${t-c} — سجّل المعطل في «عرض التفاصيل»</div>` : ''; };
   const rowsHtml = items.map(label => `
     <div class="eq-item">
       <div class="eq-head"><b>${esc(label)}</b>${detailsBtn(label)}</div>${gapHint(counts[label],totals[label],statuses[label],label)}
@@ -6324,9 +6336,9 @@ function eqAutoTick(el){ try{ const card=el.closest('.eq-card'); const cb=card&&
 function eqSegClick(btn, setter){
   try{ const card=btn.closest('.eq-card'); const cb=card&&card.querySelector('.report-toggle-label input'); if(cb) cb.checked=true; }catch(e){}
   const wrap = btn.parentNode; const v = btn.getAttribute('data-v');
-  const isOn = btn.classList.contains('on-ok') || btn.classList.contains('on-bad') || btn.classList.contains('on-scrap');
-  wrap.querySelectorAll('.eq-seg-btn').forEach(b=>b.classList.remove('on-ok','on-bad','on-scrap'));
-  if(!isOn) btn.classList.add(v==='معطل'||v==='غير متوفر'?'on-bad':((v==='تحت التكهين'||v==='مستغنى عنه')?'on-scrap':'on-ok'));
+  const isOn = btn.classList.contains('on-ok') || btn.classList.contains('on-bad') || btn.classList.contains('on-scrap') || btn.classList.contains('on-new');
+  wrap.querySelectorAll('.eq-seg-btn').forEach(b=>b.classList.remove('on-ok','on-bad','on-scrap','on-new'));
+  if(!isOn) btn.classList.add(v==='معطل'||v==='غير متوفر'?'on-bad':((v==='تحت التكهين'||v==='مستغنى عنه')?'on-scrap':(v==='جديد غير مُفعّل'?'on-new':'on-ok')));
   setter(isOn ? '' : v);
 }
 function onEquipmentTotal(idx, label, val){
@@ -6655,11 +6667,11 @@ function renderReport(){
         const dd = r.deviceDetails||{};
         const detHtml = Object.keys(dd).map(k=>{
           const st = dd[k]; if(!st || !st.includeInReport) return "";
-          const drows = (st.rows||[]).filter(x=>x && (x.contract||x.part||x.brand||x.model||x.serial||x.faultDate||x.maintDate||x.note));
+          const drows = (st.rows||[]).filter(x=>x && (x.qty||x.contract||x.part||x.brand||x.model||x.serial||x.faultDate||x.maintDate||x.note));
           if(!drows.length) return "";
           const nm = k.startsWith('extra:') ? (((r.equipExtra||[])[parseInt(k.slice(6),10)]||{}).label||'جهاز مُضاف') : k;
           return `<div class="report-note-row" style="margin-top:6px;">🔩 <b>تفاصيل الأجهزة المعطلة — ${esc(nm)}</b></div>
-          <table class="report-committees-table"><thead><tr><th>الجزء المعطل</th><th>الماركة</th><th>الموديل</th><th>السيريال</th><th>تاريخ العطل</th><th>آخر مذكرة صيانة</th><th>عقد صيانة</th><th>ملاحظات</th></tr></thead><tbody>${drows.map(x=>`<tr><td>${esc(x.part||'الجهاز كله')}</td><td>${esc(x.brand||'')}</td><td>${esc(x.model||'')}</td><td>${esc(x.serial||'')}</td><td>${esc(x.faultDate||'')}</td><td>${esc(x.maintDate||'')}</td><td>${esc(x.contract||'')}</td><td>${esc(x.note||'')}</td></tr>`).join("")}</tbody></table>`;
+          <table class="report-committees-table"><thead><tr><th>الجزء المعطل</th><th>الماركة</th><th>الموديل</th><th>السيريال</th><th>تاريخ العطل</th><th>آخر مذكرة صيانة</th><th>عقد صيانة</th><th>ملاحظات</th></tr></thead><tbody>${drows.map(x=>`<tr><td>${esc(x.part||'الجهاز كله')}${x.qty&&x.qty!=='1'?' ('+esc(x.qty)+')':''}</td><td>${esc(x.brand||'')}</td><td>${esc(x.model||'')}</td><td>${esc(x.serial||'')}</td><td>${esc(x.faultDate||'')}</td><td>${esc(x.maintDate||'')}</td><td>${esc(x.contract||'')}</td><td>${esc(x.note||'')}</td></tr>`).join("")}</tbody></table>`;
         }).join("");
         return `<div class="report-note-row">🔧 <b>${esc(entry[2])}</b></div>
           <table class="report-committees-table"><thead><tr><th>الجهاز</th><th>العدد</th><th>الحالة</th><th>الإجمالي بالقسم</th></tr></thead><tbody>${trs}</tbody></table>${detHtml}`;
@@ -6856,6 +6868,7 @@ function renderReport(){
       ${renderGeneralRequirementsReportBlock()}
       ${hasAnyContent ? bodyHtml : `<p class="p-muted" style="margin-top:16px;">لا توجد بنود ناقصة أو بها إجراءات مسجّلة بعد لعرضها في التقرير. البنود المكتملة (درجة 2) لا تظهر هنا تلقائيًا إلا إذا فعّلت "إدراج في التقرير" لها يدويًا.</p>`}
       ${brokenDevicesReportHtml()}
+      ${newDevicesReportHtml()}
       <div class="report-optional-box" style="margin-top:24px;">
         <label class="field-label">خدمات أخرى</label>
         <textarea class="field-input auto-grow" rows="3" oninput="onVisitField('otherServices', this.value); this.nextElementSibling.innerHTML=fmtReportText(this.value); autoGrowTextarea(this);" placeholder="اكتب هنا الخدمات التي تم استحداثها بالفعل بالمستشفى ولا يوجد لها نموذج تقييم داخل الملف...">${esc(state.visit.otherServices)}</textarea><div class="print-only-text">${fmtReportText(state.visit.otherServices)}</div>
@@ -7761,7 +7774,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-23.6";
+var APP_BUILD = "2026-12-23.7";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
