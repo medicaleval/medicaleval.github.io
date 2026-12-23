@@ -1260,7 +1260,12 @@ function reportPdfTitle(){
   if(!hosp) return null;
   if(!/^مستشف/.test(hosp)) hosp = "مستشفى "+hosp;
   const d = (typeof fmtVisitDate==="function" ? fmtVisitDate(v) : (v.date||"")) || "";
-  return (hosp + (d? " بتاريخ "+d : "")).replace(/[\\\/:*?"<>|]/g,"-");
+  return ("تقرير مرور " + hosp + (d? " بتاريخ "+d : "")).replace(/[\\\/:*?"<>|]/g,"-");
+}
+function printReport(){
+  const t = reportPdfTitle();
+  if(t){ if(_origDocTitle===null) _origDocTitle = document.title; document.title = t; }
+  setTimeout(function(){ window.print(); setTimeout(function(){ if(_origDocTitle!==null){ document.title=_origDocTitle; _origDocTitle=null; } }, 1500); }, 50);
 }
 window.addEventListener("beforeprint", function(){
   const t = reportPdfTitle(); if(!t) return;
@@ -6811,7 +6816,7 @@ function renderReport(){
   return `
   <div class="container">
     <div class="no-print" style="display:flex;justify-content:flex-end;margin-bottom:10px;">
-      <button class="primary-btn" onclick="window.print()">طباعة / تصدير PDF</button>
+      <button class="primary-btn" onclick="printReport()">طباعة / تصدير PDF</button>
     </div>
     <div class="report-sheet">
       <div class="print-page-number"></div>
@@ -7734,7 +7739,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-22.1";
+var APP_BUILD = "2026-12-23.1";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
