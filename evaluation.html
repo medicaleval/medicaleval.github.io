@@ -313,6 +313,9 @@
   .eq-f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted,#5B6472);min-width:0;}
   .eq-f input,.eq-f textarea{width:100%;box-sizing:border-box;}
   .eq-seg{display:flex;gap:4px;}
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;}
+  .tbl-scroll table{min-width:100%;}
+  @media print{ .tbl-scroll{overflow:visible;} }
   .eq-fields:has(.eq-seg5){grid-template-columns:1fr 1fr;}
   .eq-fields .eq-f:has(.eq-seg5){grid-column:1/-1;order:3;}
   .eq-seg5{flex-wrap:wrap;}
@@ -1347,8 +1350,8 @@ function newDevicesReportHtml(){
   const list=newDevicesAll(); if(!list.length) return '';
   return `<div class="report-section" style="margin-top:18px;">
     <div class="report-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">✦ أجهزة جديدة لم تُشغَّل (${list.length})${brokenDevicesAll().length?'':'<button type="button" class="secondary-btn no-print" onclick="copyBrokenDevices()">📋 نسخ للواتساب</button>'}</div>
-    <table class="report-committees-table"><thead><tr><th>القسم</th><th>الجهاز</th><th>العدد</th><th>الماركة / الموديل</th><th>السيريال</th><th>ملاحظات</th></tr></thead>
-    <tbody>${list.map(u=>`<tr><td>${esc(u.area)}</td><td>${esc(u.label)}${u.part?' — '+esc(u.part):''}</td><td>${esc(u.count)||'—'}</td><td>${esc([u.brand,u.model].filter(Boolean).join(' / '))||'—'}</td><td>${esc(u.serial)||'—'}</td><td>${esc(u.note)||'—'}</td></tr>`).join('')}</tbody></table>
+    ${compactTable([{t:'القسم',always:1},{t:'الجهاز',always:1},{t:'العدد',always:1},{t:'الماركة / الموديل'},{t:'السيريال'},{t:'ملاحظات'}],
+      list.map(u=>[esc(u.area), esc(u.label)+(u.part?' — '+esc(u.part):''), esc(u.count), esc([u.brand,u.model].filter(Boolean).join(' / ')), esc(u.serial), esc(u.note)]))}
   </div>`;
 }
 function brokenDevicesReportHtml(){
@@ -1356,9 +1359,17 @@ function brokenDevicesReportHtml(){
   return `<div class="report-section broken-devices-section" style="margin-top:18px;">
     <div class="report-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">🔴 الأجهزة المعطلة (${list.length})
       <button type="button" class="secondary-btn no-print" onclick="copyBrokenDevices()">📋 نسخ للواتساب</button></div>
-    <table class="report-committees-table"><thead><tr><th>القسم</th><th>الجهاز</th><th>الجزء المعطل</th><th>العدد</th><th>الماركة / الموديل</th><th>السيريال</th><th>تاريخ العطل</th><th>آخر مذكرة صيانة</th><th>عقد صيانة</th><th>الإجراء / ملاحظات</th></tr></thead>
-    <tbody>${list.map(u=>`<tr><td>${esc(u.area)}</td><td>${esc(u.label)}${u.status==='تحت التكهين'?' (تحت التكهين)':''}</td><td>${esc(u.part)||'الجهاز كله'}</td><td>${esc(u.count)||'—'}</td><td>${esc([u.brand,u.model].filter(Boolean).join(' / '))||'—'}</td><td>${esc(u.serial)||'—'}</td><td>${esc(u.faultDate)||'—'}</td><td>${esc(u.maintDate)||'—'}</td><td>${esc(u.contract)||'—'}</td><td>${esc(u.note)||'—'}</td></tr>`).join('')}</tbody></table>
+    ${compactTable([{t:'القسم',always:1},{t:'الجهاز',always:1},{t:'الجزء المعطل',always:1},{t:'العدد',always:1},{t:'الماركة / الموديل'},{t:'السيريال'},{t:'تاريخ العطل'},{t:'آخر مذكرة صيانة'},{t:'عقد صيانة'},{t:'الإجراء / ملاحظات'}],
+      list.map(u=>[esc(u.area), esc(u.label)+(u.status==='تحت التكهين'?' (تحت التكهين)':''), esc(u.part)||'الجهاز كله', esc(u.count), esc([u.brand,u.model].filter(Boolean).join(' / ')), esc(u.serial), esc(u.faultDate), esc(u.maintDate), esc(u.contract), esc(u.note)]))}
   </div>`;
+}
+
+/* جدول مضغوط: بيشيل الأعمدة الفاضية، وبيتسحب أفقيًا على الموبايل بدل ما يخرج بره الشاشة */
+function compactTable(cols, rows){
+  const keep = cols.map((c,ci)=> c.always || rows.some(r=>{ const v=r[ci]; return v!==undefined && v!==null && String(v).trim()!=='' && v!=='—'; }));
+  const H = cols.filter((_,ci)=>keep[ci]).map(c=>`<th>${c.t}</th>`).join('');
+  const B = rows.map(r=>`<tr>${r.filter((_,ci)=>keep[ci]).map(v=>`<td>${(v===undefined||v===null||String(v).trim()==='')?'—':v}</td>`).join('')}</tr>`).join('');
+  return `<div class="tbl-scroll"><table class="report-committees-table"><thead><tr>${H}</tr></thead><tbody>${B}</tbody></table></div>`;
 }
 function teamBlockHtml(strs){
   const list=(strs||[]).filter(s=>s&&String(s).trim()); if(!list.length) return '—';
@@ -6680,8 +6691,10 @@ function renderReport(){
           const drows = (st.rows||[]).filter(x=>x && (x.qty||x.contract||x.part||x.brand||x.model||x.serial||x.faultDate||x.maintDate||x.note));
           if(!drows.length) return "";
           const nm = k.startsWith('extra:') ? (((r.equipExtra||[])[parseInt(k.slice(6),10)]||{}).label||'جهاز مُضاف') : k;
-          return `<div class="report-note-row" style="margin-top:6px;">🔩 <b>تفاصيل الأجهزة المعطلة — ${esc(nm)}</b></div>
-          <table class="report-committees-table"><thead><tr><th>الجزء المعطل</th><th>الماركة</th><th>الموديل</th><th>السيريال</th><th>تاريخ العطل</th><th>آخر مذكرة صيانة</th><th>عقد صيانة</th><th>ملاحظات</th></tr></thead><tbody>${drows.map(x=>`<tr><td>${esc(x.part||'الجهاز كله')}${x.qty&&x.qty!=='1'?' ('+esc(x.qty)+')':''}</td><td>${esc(x.brand||'')}</td><td>${esc(x.model||'')}</td><td>${esc(x.serial||'')}</td><td>${esc(x.faultDate||'')}</td><td>${esc(x.maintDate||'')}</td><td>${esc(x.contract||'')}</td><td>${esc(x.note||'')}</td></tr>`).join("")}</tbody></table>`;
+          const isNew = (k.startsWith('extra:') ? (((r.equipExtra||[])[parseInt(k.slice(6),10)]||{}).status) : (r.statuses||{})[k])==='جديد غير مُفعّل';
+          return `<div class="report-note-row" style="margin-top:6px;">🔩 <b>${isNew?'تفاصيل الأجهزة غير المُفعّلة':'تفاصيل الأجهزة المعطلة'} — ${esc(nm)}</b></div>
+          ${compactTable([{t:isNew?'الجزء':'الجزء المعطل',always:1},{t:'العدد'},{t:'الماركة'},{t:'الموديل'},{t:'السيريال'},{t:'تاريخ العطل'},{t:'آخر مذكرة صيانة'},{t:'عقد صيانة'},{t:'ملاحظات'}],
+            drows.map(x=>[esc(x.part||'الجهاز كله'), esc(x.qty), esc(x.brand), esc(x.model), esc(x.serial), esc(x.faultDate), esc(x.maintDate), esc(x.contract), esc(x.note)]))}`;
         }).join("");
         return `<div class="report-note-row">🔧 <b>${esc(entry[2])}</b></div>
           <table class="report-committees-table"><thead><tr><th>الجهاز</th><th>العدد</th><th>الحالة</th><th>الإجمالي بالقسم</th></tr></thead><tbody>${trs}</tbody></table>${detHtml}`;
@@ -7784,7 +7797,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-23.9";
+var APP_BUILD = "2026-12-23.10";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
