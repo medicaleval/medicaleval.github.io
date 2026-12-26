@@ -393,8 +393,8 @@ document.getElementById('guide').addEventListener('play', function () {
     </div>
 
     <div class="open-cta">
-      <a class="btn btn-gold" href="evaluation.html" id="openApp">Open the tool</a>
-      <a class="btn btn-ghost" href="evaluation.html" download="Hospital-Evaluation-Tool.html" id="dlApp">Download</a>
+      <a class="btn btn-gold" href="evaluation.html?lang=en" id="openApp">Open the tool</a>
+      <a class="btn btn-ghost" href="evaluation.html?lang=en" download="Hospital-Evaluation-Tool.html" id="dlApp">Download</a>
     </div>
     <p class="small dl-note" style="color:#B9CFCC;margin:8px 0 0">Download only for devices that will never go online. Otherwise open from the link to always have the latest version.</p>
     <div class="copy-row">Page link: <code id="pageUrl"></code> <button class="btn btn-ghost" style="min-height:36px;padding:0 12px;font-size:14px" id="copyBtn" type="button">Copy link</button></div>
@@ -462,8 +462,8 @@ document.getElementById('guide').addEventListener('play', function () {
       <div class="ver" id="relLabelEn">Version 2.7</div>
       <ul id="relNotesEn"><li>Items updated to the latest approved scientific references.</li><li>“General Checks” screen: repeated department-wide items in one table.</li><li>Broken-device tracking in the report.</li></ul>
       <div class="actions">
-        <a class="btn btn-teal" href="evaluation.html" data-open-link>Open the latest version</a>
-        <a class="btn btn-line" href="evaluation.html" download="Hospital-Evaluation-Tool.html">Download</a>
+        <a class="btn btn-teal" href="evaluation.html?lang=en" data-open-link>Open the latest version</a>
+        <a class="btn btn-line" href="evaluation.html?lang=en" download="Hospital-Evaluation-Tool.html">Download</a>
       </div>
       <div class="small dl-note">Download only for devices that will never go online.</div>
       <div class="small">Save any open visit before moving to a new version. Older save files open normally in newer versions.</div>
@@ -661,7 +661,7 @@ var CONFIG = {
     onceOnPlay('guide','video-guide-play','تشغيل الفيديو التعليمي');
     onceOnPlay('explainer','video-explainer-play','تشغيل فيديو الدقيقتين');
     document.addEventListener('click',function(e){
-      var a=e.target.closest&&e.target.closest('a[href="evaluation.html"]'); if(!a) return;
+      var a=e.target.closest&&e.target.closest('a[href="evaluation.html?lang=en"]'); if(!a) return;
       if(a.hasAttribute('download')) ev('eval-download','EN: download'); else ev('eval-open','EN: open');
     },true);
     var dl=document.getElementById('dd-dl'); if(dl) dl.addEventListener('click',function(){ ev('dashboard-download','تحميل لوحة القيادة'); });
