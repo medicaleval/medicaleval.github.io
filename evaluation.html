@@ -7208,6 +7208,8 @@ function showNavHint(){
   setTimeout(()=>{h.classList.add('out'); setTimeout(()=>h.remove(),500);},4000);
 }
 function render(){
+  try{ const AR='مديرية الشئون الصحية', EN='Directorate of Health Affairs', want=(typeof I18N_LANG!=='undefined'&&I18N_LANG==='en')?EN:AR;
+    if(state.visit && (state.visit.directorate===AR||state.visit.directorate===EN) && state.visit.directorate!==want) state.visit.directorate=want; }catch(e){}
   setTimeout(()=>{ if(state.view==='checklist' && _navHintLastView!=='checklist' && document.querySelector('.floating-nav-btn')) showNavHint(); _navHintLastView=state.view; },300);
   const toastHtml = state.toast ? `<div class="toast">${esc(state.toast)}</div>` : "";
   let body = "";
@@ -7994,7 +7996,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-26.20";
+var APP_BUILD = "2026-12-26.21";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
