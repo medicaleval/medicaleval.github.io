@@ -1,0 +1,187 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.950
+Periodic Hospital Evaluation
+
+00:00:02.000 --> 00:00:03.950
+A unified digital tool for field rounds in Ministry of Health hospitals
+
+00:00:04.000 --> 00:00:05.700
+Challenges facing the field-round team:
+
+00:00:05.750 --> 00:00:07.450
+1. Scattered papers across departments; hard to collect each hospital's results in one place
+
+00:00:07.500 --> 00:00:09.200
+2. Long time calculating scores by hand and writing the final report after each visit
+
+00:00:09.250 --> 00:00:10.950
+3. Hard to link daily round items to official accreditation standards and confirm coverage
+
+00:00:11.000 --> 00:00:12.550
+The solution: one file that works offline
+
+00:00:12.600 --> 00:00:14.150
+Opens on any phone, tablet or computer — nothing to install (Chrome preferred)
+
+00:00:14.200 --> 00:00:15.750
+Works fully without internet — suitable for any hospital, whatever the coverage
+
+00:00:15.800 --> 00:00:17.350
+Smart: knows the hospital type (eye, chest, fever, maternity, oncology, district, general…) and shows only the relevant departments
+
+00:00:17.400 --> 00:00:18.950
+An official, formatted report ready to print or export right after the visit
+
+00:00:19.000 --> 00:00:21.950
+How to use it
+
+00:00:22.000 --> 00:00:24.950
+From opening the file to exporting the report — step by step
+
+00:00:25.000 --> 00:00:26.950
+1. Visit data
+
+00:00:27.000 --> 00:00:28.950
+Choose the governorate and hospital and its classification from the ready list; the system sets its departments automatically
+
+00:00:29.000 --> 00:00:30.950
+Enter the visit number, date and the round team's names
+
+00:00:31.000 --> 00:00:32.950
+Press "Start / continue evaluation" to go straight to the items
+
+00:00:33.000 --> 00:00:34.950
+2. A unique code for every hospital in Egypt
+
+00:00:35.000 --> 00:00:36.950
+Each of the 27 governorates has a fixed 3-letter code + a 2-digit serial — e.g. AST-02 is Al-Iman General Hospital, Assiut
+
+00:00:37.000 --> 00:00:38.950
+The code is pulled automatically from the official list when the hospital is chosen — no manual typing errors or duplicates
+
+00:00:39.000 --> 00:00:40.950
+Makes it easy to link any external files or reports to the right hospital, even between hospitals with similar names
+
+00:00:41.000 --> 00:00:42.350
+3. Choosing the department and area
+
+00:00:42.400 --> 00:00:43.750
+All departments appear in one list, with the item count next to each
+
+00:00:43.800 --> 00:00:45.150
+Tap any department to see a tab for each area or room in it
+
+00:00:45.200 --> 00:00:46.550
+Departments not applicable to the hospital type do not appear at all
+
+00:00:46.600 --> 00:00:47.950
+You can enable any department or service that is not shown from the Department catalog in the Hospital Profile screen
+
+00:00:48.000 --> 00:00:50.200
+4. Scoring each item
+
+00:00:50.250 --> 00:00:52.450
+Read the item and tap a score: 2 compliant, 1 partial, 0 not available, or NA
+
+00:00:52.500 --> 00:00:54.700
+With 0 or 1, two boxes appear: round notes (what was actually seen) and the required corrective action with the person responsible for follow-up
+
+00:00:54.750 --> 00:00:56.950
+The "Verification & reference" button shows how to verify the item and its source
+
+00:00:57.000 --> 00:00:58.700
+5. Shows the official accreditation (GAHAR) standards within its items
+
+00:00:58.750 --> 00:01:00.450
+Any item directly linked to an accredited GAHAR standard has a distinctive blue border and a gold badge with the official code
+
+00:01:00.500 --> 00:01:02.200
+No need to open the guide or remember the code — the item itself shows it is part of the accreditation requirements
+
+00:01:02.250 --> 00:01:03.950
+More than 318 items are linked to real GAHAR codes, such as EQR.10 for critical care and GSR.08 for vital-signs monitoring
+
+00:01:04.000 --> 00:01:05.550
+6. Quick navigation to any area
+
+00:01:05.600 --> 00:01:07.150
+In large departments (like Outpatient clinics), tap the round "⬆" button floating at the bottom of the screen
+
+00:01:07.200 --> 00:01:08.750
+A list of all the department's areas appears alphabetically — easy to find what you need
+
+00:01:08.800 --> 00:01:10.350
+Tap any area to jump straight to it, without long scrolling
+
+00:01:10.400 --> 00:01:11.950
+Don't forget to save the file before moving to the next area, in case of any interruption
+
+00:01:12.000 --> 00:01:13.700
+7. Live results dashboard
+
+00:01:13.750 --> 00:01:15.450
+The overall visit percentage updates instantly as you score
+
+00:01:15.500 --> 00:01:17.200
+All departments ranked by compliance — spot the weakest at once
+
+00:01:17.250 --> 00:01:18.950
+Useful for directing round time to the departments that need attention
+
+00:01:19.000 --> 00:01:20.550
+8. Exporting the final report
+
+00:01:20.600 --> 00:01:22.150
+An official, formatted report that automatically collects all deficient items and notes
+
+00:01:22.200 --> 00:01:23.750
+It includes the overall result box and a signature approval table at the end
+
+00:01:23.800 --> 00:01:25.350
+Finished? Save the file on your phone as JSON and send it to the administrative coordinator at the directorate
+
+00:01:25.400 --> 00:01:26.950
+Tap "Print / Export PDF" — and it is ready to hand in
+
+00:01:27.000 --> 00:01:28.550
+Smart features that save the team's time
+
+00:01:28.600 --> 00:01:30.150
+Indicators for each department in one tap: a button inside any department opens its monthly indicator tables, and a back button returns you to the same place
+
+00:01:30.200 --> 00:01:31.750
+Automatic department filtering: each hospital type (eye, fever, chest, maternity, oncology, district) sees only its own departments
+
+00:01:31.800 --> 00:01:33.350
+One-tap backup: export and import the visit data as a file on the device — full protection for the work even if the connection drops
+
+00:01:33.400 --> 00:01:34.950
+Flexible for any other administration: the same idea and engine can build customized versions for other departments and activities
+
+00:01:35.000 --> 00:01:36.950
+What is fair to the hospital
+
+00:01:37.000 --> 00:01:38.950
+An item that does not exist in the hospital? Choose NA — it is not counted against the hospital and does not lower the percentage
+
+00:01:39.000 --> 00:01:40.950
+The percentage depends only on what was actually assessed — no guessing; the result reflects what the evaluator saw, which makes comparison between hospitals fairer
+
+00:01:41.000 --> 00:01:42.950
+Started an area? You must finish it: unanswered items count in the overall percentage, so an incomplete area penalizes the hospital until completed
+
+00:01:43.000 --> 00:01:45.617
+The file in numbers
+
+00:01:45.667 --> 00:01:48.283
+47 medical and administrative departments · 1736+ approved assessment items · 318+ items showing an official GAHAR standard · 342 hospitals pre-loaded
+
+00:01:48.333 --> 00:01:50.950
+* Numbers change automatically according to the selected hospital type
+
+00:01:51.000 --> 00:01:55.450
+A tool that saves time — it does not make decisions for you
+
+00:01:55.500 --> 00:01:59.950
+The accuracy of the result depends on accurate recording during the round; the score shown is an estimated indicator, not a final judgment

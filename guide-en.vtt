@@ -1,0 +1,616 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.950
+How to use the Periodic Hospital Evaluation file
+
+00:00:04.000 --> 00:00:07.950
+Evaluator training — from the moment you open the file until the report is in your hands
+
+00:00:08.000 --> 00:00:11.950
+General Directorate of Curative Medicine
+
+00:00:12.000 --> 00:00:15.950
+By the end of the training you will be able to:
+
+00:00:16.000 --> 00:00:19.950
+Start a visit and set its departments · Move between departments and areas · Score items correctly
+
+00:00:20.000 --> 00:00:23.950
+Write a note and a corrective action · Save and complete the visit · Produce and send the report
+
+00:00:24.000 --> 00:00:27.350
+Before we start — how does the file work?
+
+00:00:27.400 --> 00:00:30.750
+On any phone, tablet or computer: one file, no apps to install
+
+00:00:30.800 --> 00:00:34.150
+Open it in an internet browser (Chrome preferred): if it opens oddly, download it and open it with Chrome
+
+00:00:34.200 --> 00:00:37.550
+Without internet: the evaluation is all offline, except importing Excel
+
+00:00:37.600 --> 00:00:40.950
+Saving is NOT automatic: you must press "Save" yourself (explained in detail later)
+
+00:00:41.000 --> 00:00:42.950
+01 — Getting started
+
+00:00:43.000 --> 00:00:44.950
+A new visit in two minutes
+
+00:00:45.000 --> 00:00:47.550
+When the file opens: the instructions
+
+00:00:47.600 --> 00:00:50.150
+The "Instructions" screen appears when the file opens
+
+00:00:50.200 --> 00:00:52.750
+Read it carefully once: the scoring method, the notes, and when to choose NA
+
+00:00:52.800 --> 00:00:55.350
+Tap "Got it, start"
+
+00:00:55.400 --> 00:00:57.950
+Need it again? Tap the ? sign at the top
+
+00:00:58.000 --> 00:01:00.950
+Visit data
+
+00:01:01.000 --> 00:01:03.950
+From the "Visit Data" tab: the directorate is already filled in
+
+00:01:04.000 --> 00:01:06.950
+Choose the governorate, and its hospitals will appear
+
+00:01:07.000 --> 00:01:09.950
+Choose the hospital: the code and classification appear automatically
+
+00:01:10.000 --> 00:01:12.950
+Hospital not on the list? Choose "Enter a hospital manually"
+
+00:01:13.000 --> 00:01:15.950
+Enter the visit number, date and the round team's names
+
+00:01:16.000 --> 00:01:18.950
+The classification determines which departments appear. Change it only if the hospital's function has changed
+
+00:01:19.000 --> 00:01:24.150
+Start the evaluation… or continue an old visit
+
+00:01:24.200 --> 00:01:29.350
+"Start / continue evaluation": takes you to the items
+
+00:01:29.400 --> 00:01:34.550
+"Restore a backup": opens a saved visit so you continue where you stopped
+
+00:01:34.600 --> 00:01:39.750
+"Instructions": back to the rules at any time
+
+00:01:39.800 --> 00:01:44.950
+When following up corrective actions from the previous visit, you'll receive a WhatsApp message: copy it, tap "Import follow-up message", paste it, and the previous notes will show during the round
+
+00:01:45.000 --> 00:01:46.950
+02 — Hospital Profile
+
+00:01:47.000 --> 00:01:48.950
+Before the items: get to know the hospital first
+
+00:01:49.000 --> 00:01:52.379
+Hospital Profile: what's in it?
+
+00:01:52.429 --> 00:01:55.807
+The "Hospital Profile" tab is next to "Visit Data"
+
+00:01:55.857 --> 00:01:59.236
+Building and bed data: number of buildings and total beds
+
+00:01:59.286 --> 00:02:02.664
+Signs: organizational structure, services provided, prices, and directional signs
+
+00:02:02.714 --> 00:02:06.093
+Sign missing? Mark it as a "Finding"
+
+00:02:06.143 --> 00:02:09.521
+Below: committees, revenues, the department catalog, and required services
+
+00:02:09.571 --> 00:02:12.950
+Tick "Include in printed report" if you want the numbers to appear in the report
+
+00:02:13.000 --> 00:02:15.350
+Hospital committees
+
+00:02:15.400 --> 00:02:17.750
+The core committees are already listed
+
+00:02:17.800 --> 00:02:20.150
+For each committee: choose the status and enter the date of the last minutes
+
+00:02:20.200 --> 00:02:22.550
+The date from the minutes themselves, not from what you are told
+
+00:02:22.600 --> 00:02:24.950
+Committee not on the list? "+ Add new committee"
+
+00:02:25.000 --> 00:02:27.950
+Revenues and expenses
+
+00:02:28.000 --> 00:02:30.950
+Choose the month and year first
+
+00:02:31.000 --> 00:02:33.950
+Hospital fund: current and carried-over balance
+
+00:02:34.000 --> 00:02:36.950
+Cash revenues, receivables (health insurance, state-funded treatment), and debts
+
+00:02:37.000 --> 00:02:39.950
+Security and cleaning companies: number and amount, directorate or fund contract
+
+00:02:40.000 --> 00:02:42.950
+Can't get it? Leave the box empty. Don't write an approximate figure
+
+00:02:43.000 --> 00:02:45.950
+Department catalog: what actually exists?
+
+00:02:46.000 --> 00:02:48.950
+Departments grouped: Emergency, ICUs, Operating rooms…
+
+00:02:49.000 --> 00:02:51.950
+Open the department and tick the areas that actually exist in the hospital
+
+00:02:52.000 --> 00:02:54.950
+Only what you tick here will appear in "Items"
+
+00:02:55.000 --> 00:02:57.950
+A service that exists but isn't shown in the items? Come back here and enable it
+
+00:02:58.000 --> 00:03:00.950
+The catalog always comes before the items
+
+00:03:01.000 --> 00:03:03.550
+Services to be introduced
+
+00:03:03.600 --> 00:03:06.150
+A service the hospital needs but doesn't have? Or is it stopped?
+
+00:03:06.200 --> 00:03:08.750
+Tap "Add service" and type its name
+
+00:03:08.800 --> 00:03:11.350
+Choose: not introduced yet, or stopped and needs to be reactivated
+
+00:03:11.400 --> 00:03:13.950
+Write the reason according to the hospital administration, and the purpose of it
+
+00:03:14.000 --> 00:03:15.950
+03 — Navigation
+
+00:03:16.000 --> 00:03:17.950
+Departments… and the areas inside them
+
+00:03:18.000 --> 00:03:20.750
+Departments and areas
+
+00:03:20.800 --> 00:03:23.550
+From the "Items" tab, tap the "Departments" button to open the list
+
+00:03:23.600 --> 00:03:26.350
+Departments are grouped: Emergency, ICUs, Clinics…
+
+00:03:26.400 --> 00:03:29.150
+Choose the department, then the area you will evaluate
+
+00:03:29.200 --> 00:03:31.950
+The list shows only the departments enabled in the catalog
+
+00:03:32.000 --> 00:03:34.950
+Inside the area
+
+00:03:35.000 --> 00:03:37.950
+At the top: the name of the department and the area you are in
+
+00:03:38.000 --> 00:03:40.950
+"All department areas" or the round arrow button: move quickly to another area
+
+00:03:41.000 --> 00:03:43.950
+"Incomplete only": hides what you've finished and shows the rest
+
+00:03:44.000 --> 00:03:46.950
+Items are in order: staff, cleanliness, then devices and registers, then the scored items
+
+00:03:47.000 --> 00:03:48.950
+04 — Scoring
+
+00:03:49.000 --> 00:03:50.950
+How to give the right score
+
+00:03:51.000 --> 00:03:54.150
+Types of items you'll encounter
+
+00:03:54.200 --> 00:03:57.350
+Tick (✓): present or not — cleanliness, registers, and uniform
+
+00:03:57.400 --> 00:04:00.550
+Number or text: number of beds, nursing staff, current status
+
+00:04:00.600 --> 00:04:03.750
+"🚩 Finding" button: if you find something wrong in an item with a tick
+
+00:04:03.800 --> 00:04:06.950
+Scored item (2 / 1 / 0 / NA): these are the items the percentage is calculated from
+
+00:04:07.000 --> 00:04:09.617
+Scored item: read before you choose
+
+00:04:09.667 --> 00:04:12.283
+Under the item, the meaning of each score is written exactly
+
+00:04:12.333 --> 00:04:14.950
+2 = fully met. 1 = partially. 0 = not met
+
+00:04:15.000 --> 00:04:17.617
+Choose the score that matches what you saw, not what you were told
+
+00:04:17.667 --> 00:04:20.283
+And no item is left empty in an area you started
+
+00:04:20.333 --> 00:04:22.950
+Same hospital gets the same score… whoever the evaluator is
+
+00:04:23.000 --> 00:04:25.783
+Verification & reference
+
+00:04:25.833 --> 00:04:28.617
+Tap "Verification & reference ▼"
+
+00:04:28.667 --> 00:04:31.450
+"How to verify": How do you check? Look? Ask? Review a register?
+
+00:04:31.500 --> 00:04:34.283
+"Reference": where the item comes from, e.g. a GAHAR code or an approved reference
+
+00:04:34.333 --> 00:04:37.117
+Items with a 🏅 badge are linked to a GAHAR standard
+
+00:04:37.167 --> 00:04:39.950
+If someone at the hospital asks "where did you get this?" — the answer is written in front of you
+
+00:04:40.000 --> 00:04:42.950
+When do you choose NA (not applicable)?
+
+00:04:43.000 --> 00:04:45.950
+Choose NA in 3 cases only:
+
+00:04:46.000 --> 00:04:48.950
+The item doesn't apply to the department or service
+
+00:04:49.000 --> 00:04:51.950
+The service itself is not provided in the hospital
+
+00:04:52.000 --> 00:04:54.950
+The item relates to a case that didn't occur during the review period
+
+00:04:55.000 --> 00:04:57.950
+Don't choose NA just because you found no evidence. The service exists and the device is missing? It's 0, not NA — and write the reason in the notes
+
+00:04:58.000 --> 00:05:00.150
+Items with sub-elements
+
+00:05:00.200 --> 00:05:02.350
+Some items include a list of "Elements to review"
+
+00:05:02.400 --> 00:05:04.550
+Tick each element you find verified
+
+00:05:04.600 --> 00:05:06.750
+Below it is written how many elements = what score
+
+00:05:06.800 --> 00:05:08.950
+So the score comes from the elements, not from estimation
+
+00:05:09.000 --> 00:05:10.950
+05 — Notes
+
+00:05:11.000 --> 00:05:12.950
+The note that gets implemented… not just written
+
+00:05:13.000 --> 00:05:16.450
+Two different boxes… don't mix them up
+
+00:05:16.500 --> 00:05:19.950
+Round notes (current status): what you saw with your own eyes, with numbers
+
+00:05:20.000 --> 00:05:23.450
+Example: Oxygen cylinders: 1 large and 1 small empty, with 6 others in the store
+
+00:05:23.500 --> 00:05:26.950
+Required corrective action: what must be done to fix the item
+
+00:05:27.000 --> 00:05:30.450
+Example: Replace the empty cylinders with full ones
+
+00:05:30.500 --> 00:05:33.950
+If you give 0 or 1: both must be filled in
+
+00:05:34.000 --> 00:05:38.750
+What does a good note look like?
+
+00:05:38.800 --> 00:05:43.550
+Weak: "There is a shortage of medicines" → Strong: "Not available: Cordarone, potassium chloride, Atropine, glucose. To be provided from the main pharmacy"
+
+00:05:43.600 --> 00:05:48.350
+Weak: "The ICU is not organized" → Strong: "The last inpatient bed is used for isolation cases when needed, due to the small ICU space"
+
+00:05:48.400 --> 00:05:53.150
+Weak: "A device is broken" → Strong: "1 ventilator out of 3 in the ICU is broken"
+
+00:05:53.200 --> 00:05:57.950
+The rule: What exactly? How many? Where? — so whoever comes after you can follow up without asking you
+
+00:05:58.000 --> 00:06:00.783
+Corrective action follow-up
+
+00:06:00.833 --> 00:06:03.617
+Responsible for implementation: by position, e.g. "Maintenance officer"
+
+00:06:03.667 --> 00:06:06.450
+Expected implementation date, and re-visit date
+
+00:06:06.500 --> 00:06:09.283
+"Implemented?" Yes / No, and "What was done"
+
+00:06:09.333 --> 00:06:12.117
+Fixed in front of you? Record it — it counts as an achievement for the hospital
+
+00:06:12.167 --> 00:06:14.950
+Every deficiency has an owner and a deadline… and overdue items show in red on the dashboard
+
+00:06:15.000 --> 00:06:17.617
+The "🚩 Finding" button
+
+00:06:17.667 --> 00:06:20.283
+Items with a tick have a "🚩 Finding" button below them
+
+00:06:20.333 --> 00:06:22.950
+If you find an issue in that item, tap it
+
+00:06:23.000 --> 00:06:25.617
+A box appears: write the finding in detail
+
+00:06:25.667 --> 00:06:28.283
+Findings appear in the report on their own
+
+00:06:28.333 --> 00:06:30.950
+"Include in printed report": untick it if the note is only for internal follow-up
+
+00:06:31.000 --> 00:06:32.950
+06 — Saving and the report
+
+00:06:33.000 --> 00:06:34.950
+The most important step in the whole file
+
+00:06:35.000 --> 00:06:37.617
+Saving is not automatic
+
+00:06:37.667 --> 00:06:40.283
+Tap "💾 Save" (the floating button at the bottom, or "Save" at the top)
+
+00:06:40.333 --> 00:06:42.950
+A JSON file will download to your device: this is the official save
+
+00:06:43.000 --> 00:06:45.617
+Save after every area you finish, not at the end of the day
+
+00:06:45.667 --> 00:06:48.283
+Continuing tomorrow? "Restore a backup" and choose the latest file
+
+00:06:48.333 --> 00:06:50.950
+Closed without saving? You'll get a message: restore the copy and save immediately
+
+00:06:51.000 --> 00:06:53.450
+Results dashboard
+
+00:06:53.500 --> 00:06:55.950
+"Results" tab: the overall percentage for the visit
+
+00:06:56.000 --> 00:06:58.450
+The percentage is calculated using item weights, and NA is not included
+
+00:06:58.500 --> 00:07:00.950
+Department ranking: know the weakest department in a second
+
+00:07:01.000 --> 00:07:03.750
+The final report
+
+00:07:03.800 --> 00:07:06.550
+"Report" tab: the report builds itself from what you recorded
+
+00:07:06.600 --> 00:07:09.350
+It contains the data, the results, the notes, and the corrective actions
+
+00:07:09.400 --> 00:07:12.150
+Tap "Print / Export PDF"
+
+00:07:12.200 --> 00:07:14.950
+Review it before sending: anything you don't want to appear, untick "Include in report"
+
+00:07:15.000 --> 00:07:16.950
+07 — Indicators
+
+00:07:17.000 --> 00:07:18.950
+The round shows you one day… the indicators show you the whole month
+
+00:07:19.000 --> 00:07:22.950
+Why indicators?
+
+00:07:23.000 --> 00:07:26.950
+Field visit: a one-day picture — you see with your own eyes the devices, registers and practice
+
+00:07:27.000 --> 00:07:30.950
+Monthly indicators: a whole-month picture — you see in numbers the occupancy, deaths, referrals and waiting
+
+00:07:31.000 --> 00:07:34.950
+The smart evaluator links the two: the number tells you where to look… and the round tells you why
+
+00:07:35.000 --> 00:07:36.950
+Where are the indicators in the file?
+
+00:07:37.000 --> 00:07:38.950
+The "Indicators" tab at the top
+
+00:07:39.000 --> 00:07:40.950
+On the side are the indicator sections, the first being the monthly performance matrix
+
+00:07:41.000 --> 00:07:42.950
+Choose the year with the arrows next to it
+
+00:07:43.000 --> 00:07:44.950
+Each row is a month and each column an indicator
+
+00:07:45.000 --> 00:07:48.093
+The data comes from one Excel sheet
+
+00:07:48.143 --> 00:07:51.236
+The hospital fills in the approved indicators sheet
+
+00:07:51.286 --> 00:07:54.379
+Write the hospital name in Visit Data
+
+00:07:54.429 --> 00:07:57.521
+Press "Import from Excel" and choose the sheet (needs internet)
+
+00:07:57.571 --> 00:08:00.664
+Check the table: is every month in its place?
+
+00:08:00.714 --> 00:08:03.807
+Need to correct a number? Type it in the cell; it gets a different color so it's clear it was edited
+
+00:08:03.857 --> 00:08:06.950
+Don't change the sheet itself or its column names… the file reads the sheet in its approved format only
+
+00:08:07.000 --> 00:08:09.283
+Read the table… don't just fill it
+
+00:08:09.333 --> 00:08:11.617
+Rates are calculated automatically, e.g. "Bed occupancy rate %"
+
+00:08:11.667 --> 00:08:13.950
+Anything outside the target turns red
+
+00:08:14.000 --> 00:08:16.283
+Here the target is 90%: 5 months below it, the lowest May 68%
+
+00:08:16.333 --> 00:08:18.617
+The next question: Why?
+
+00:08:18.667 --> 00:08:20.950
+Red is not a verdict… red is a question you look for the answer to during the round
+
+00:08:21.000 --> 00:08:24.283
+Link the number with what you saw
+
+00:08:24.333 --> 00:08:27.617
+The indicator says… → look during the round for…
+
+00:08:27.667 --> 00:08:30.950
+Low ICU occupancy → A broken ventilator? Stopped beds? Transfers to other hospitals?
+
+00:08:31.000 --> 00:08:34.283
+Long triage waiting → Number of doctors in Emergency? Is the triage system applied?
+
+00:08:34.333 --> 00:08:37.617
+Many referrals outside the governorate → A missing specialty? A broken device? Supply shortage?
+
+00:08:37.667 --> 00:08:40.950
+In the report: the note that explains the indicator is stronger than either alone
+
+00:08:41.000 --> 00:08:43.093
+The analysis in the final report… is your job
+
+00:08:43.143 --> 00:08:45.236
+Tick "Include in printed report" and write your analysis in "Data analysis":
+
+00:08:45.286 --> 00:08:47.379
+What happened? In numbers
+
+00:08:47.429 --> 00:08:49.521
+When? Which months?
+
+00:08:49.571 --> 00:08:51.664
+Why? From what you saw during the round
+
+00:08:51.714 --> 00:08:53.807
+What is required? And by whom?
+
+00:08:53.857 --> 00:08:55.950
+Or import your analysis from a ready Word file
+
+00:08:56.000 --> 00:08:59.093
+⭐ Monthly performance evaluation matrix
+
+00:08:59.143 --> 00:09:02.236
+Emergency: triage waiting time — critical, moderate and minor
+
+00:09:02.286 --> 00:09:05.379
+Clinics: referral to lab, radiology, admission, and evening clinics
+
+00:09:05.429 --> 00:09:08.521
+Beds: occupancy and turnover — inpatient and ICU
+
+00:09:08.571 --> 00:09:11.664
+Outcomes: ICU deaths, and readmission within 30 days
+
+00:09:11.714 --> 00:09:14.807
+Administration: licensed departments, maintenance contracts, and complaints
+
+00:09:14.857 --> 00:09:17.950
+The same indicators in all hospitals… so the comparison stays fair
+
+00:09:18.000 --> 00:09:21.200
+What do you send? And to whom?
+
+00:09:21.250 --> 00:09:24.450
+The report (PDF): for display, printing and paper follow-up
+
+00:09:24.500 --> 00:09:27.700
+The latest JSON file of the visit: the complete copy of the visit… without it your visit will not be recorded
+
+00:09:27.750 --> 00:09:30.950
+Send them to the officer at the directorate — privately, not in public groups
+
+00:09:31.000 --> 00:09:33.617
+Common mistakes… and how to avoid them
+
+00:09:33.667 --> 00:09:36.283
+Closed without saving → Save after each area
+
+00:09:36.333 --> 00:09:38.950
+Empty items in an area you started → Use "Incomplete only"
+
+00:09:39.000 --> 00:09:41.617
+0 without a corrective action → The responsible person and deadline with every deficiency
+
+00:09:41.667 --> 00:09:44.283
+An edited or old sheet → Use the approved sheet only
+
+00:09:44.333 --> 00:09:46.950
+NA because you found no evidence → No evidence = 0, and write the reason
+
+00:09:47.000 --> 00:09:49.617
+A general note without numbers → What? How many? Where?
+
+00:09:49.667 --> 00:09:52.283
+Wrong hospital classification → Check it before you start
+
+00:09:52.333 --> 00:09:54.950
+An indicators table without analysis → What? When? Why? What is required?
+
+00:09:55.000 --> 00:09:58.950
+Good luck!
+
+00:09:59.000 --> 00:10:02.950
+One standard… and the report is ready from the first visit
+
+00:10:03.000 --> 00:10:06.950
+Download the file from the site: medicaleval.github.io
