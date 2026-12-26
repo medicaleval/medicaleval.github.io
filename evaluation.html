@@ -324,6 +324,14 @@
   .gr-btn{width:40px;height:32px;border-radius:8px;border:1px solid #9FD3B0;background:#EEF7F0;color:#1C8A5E;font-weight:700;cursor:pointer;}
   .gr-btn.bad{border-color:#F3B8B1;background:#FDE8E6;color:#B42318;}
   .gr-na{color:#9AA3AE;}
+  .gr-collapse{border:1px solid var(--border,#E3E8EE);border-radius:12px;margin:10px 0;background:#FAFCFD;}
+  .gr-collapse>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 14px;font-weight:700;color:var(--brand,#0E6E6E);}
+  .gr-collapse>summary::-webkit-details-marker{display:none;}
+  .gr-collapse .gr-arrow{margin-inline-start:auto;transition:transform .2s;}
+  .gr-collapse[open] .gr-arrow{transform:rotate(180deg);}
+  .gr-collapse .gr-neg{background:#FDE8E6;color:#B42318;border-radius:999px;padding:1px 8px;font-size:12px;}
+  .gr-inner{padding:0 10px 10px;}
+  @media print{ .gr-collapse{border:0;} .gr-collapse>summary{display:none;} .gr-collapse:not([open])>.gr-inner{display:block;} }
   .gr-wrap{max-height:75vh;overflow:auto;}
   .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;}
   .tbl-scroll table{min-width:100%;}
@@ -2644,7 +2652,13 @@ function generalRoundRows(){
   });
   return out;
 }
-function grToggle(key){ onToggleCheckboxNegative(String(key)); }
+function grToggle(btn, key){
+  key=String(key); const cur=state.responses[key]||{}; const bad=!cur.flaggedNegative;
+  state.responses[key]={...cur, flaggedNegative:bad};
+  btn.classList.toggle('bad',bad); btn.textContent=bad?'✗':'✓';
+  try{ syncChallengesBox(key); }catch(e){}
+  scheduleSave();
+}
 function renderGeneralRound(){
   const rows=generalRoundRows();
   if(!rows.length) return `<div class="card"><h2 class="page-title brand">البنود العامة</h2><p class="p-muted">اختر المستشفى من «بيانات الزيارة» الأول.</p></div>`;
@@ -2657,7 +2671,7 @@ function renderGeneralRound(){
       const resp=state.responses[k]||{};
       if(c.k==='num') return `<td><input class="gr-num" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(resp.text||'')}" oninput="onNoteText('${k}', this.value)" /></td>`;
       const bad=!!resp.flaggedNegative;
-      return `<td><button type="button" class="gr-btn ${bad?'bad':''}" onclick="grToggle(${k})" title="${esc(c.t)}">${bad?'✗':'✓'}</button></td>`;
+      return `<td><button type="button" class="gr-btn ${bad?'bad':''}" onclick="grToggle(this,${k})" title="${esc(c.t)}">${bad?'✗':'✓'}</button></td>`;
     }).join('');
     return head+`<tr><th class="gr-area">${esc((DATA.areas[r.area]||{}).n||'')}</th>${cells}</tr>`;
   }).join('');
@@ -5899,12 +5913,28 @@ function renderNoteCard(idx, entry){
   </div>`;
 }
 
+const GR_OPEN = {};
 function renderGroupedEntries(pairs){
+  if(!renderGroupedEntries._inner){
+    const T = new Set(GENERAL_ROUND_COLS.map(c=>c.k+'|'+c.t).concat(['h|🧹 مستوى النظافة']));
+    const gr = pairs.filter(p=>p.entry && T.has(p.entry[1]+'|'+p.entry[2]));
+    if(gr.length>=3){
+      const first = gr[0].key, set = new Set(gr.map(p=>p.key));
+      const rest = []; pairs.forEach(p=>{ if(p.key===first) rest.push({grBlock:true}); if(!set.has(p.key)) rest.push(p); });
+      renderGroupedEntries._inner = true;
+      let inner=''; try{ inner = renderGroupedEntries(gr); } finally { renderGroupedEntries._inner = false; }
+      const neg = gr.filter(p=>(state.responses[p.key]||{}).flaggedNegative).length;
+      const id = 'gr'+first;
+      const block = `<details class="gr-collapse" ${GR_OPEN[id]?'open':''} ontoggle="GR_OPEN['${id}']=this.open"><summary><span>البنود العامة</span>${neg?`<span class="gr-neg">${neg} سلبية</span>`:''}<span class="gr-arrow">▾</span></summary><div class="gr-inner">${inner}</div></details>`;
+      return renderGroupedEntries(rest.map(p=>p.grBlock?{grHtml:block}:p));
+    }
+  }
   let html = "";
   let inGroup = false;
   let svcOpen = null; // بنود الخدمات الإضافية (entry[12]) بتتجمع في بلوك ملوّن زي خدمات الأشعة
   const closeSvc = ()=>{ if(svcOpen!==null){ if(inGroup){ html += `</div>`; inGroup=false; } html += `</div>`; svcOpen=null; } };
-  pairs.forEach(({key,entry})=>{
+  pairs.forEach(({key,entry,grHtml})=>{
+    if(grHtml){ closeSvc(); if(inGroup){ html += `</div>`; inGroup=false; } html += grHtml; return; }
     const svcKey = (entry[1]==='i' && entry[12]) ? [].concat(entry[12]).join(' / ') : null;
     if(svcKey!==svcOpen){
       closeSvc();
@@ -7862,7 +7892,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-26.1";
+var APP_BUILD = "2026-12-26.2";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
