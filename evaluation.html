@@ -313,6 +313,18 @@
   .eq-f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted,#5B6472);min-width:0;}
   .eq-f input,.eq-f textarea{width:100%;box-sizing:border-box;}
   .eq-seg{display:flex;gap:4px;}
+
+  .gr-table{border-collapse:collapse;font-size:13px;min-width:100%;}
+  .gr-table th,.gr-table td{border:1px solid var(--border,#E3E8EE);padding:4px 6px;text-align:center;white-space:nowrap;}
+  .gr-table thead th{background:#F2F6F9;position:sticky;top:0;z-index:2;font-size:12px;}
+  .gr-table .gr-area{text-align:right;white-space:normal;min-width:120px;max-width:170px;position:sticky;right:0;background:#fff;z-index:1;font-weight:600;}
+  .gr-table thead .gr-area{background:#F2F6F9;z-index:3;}
+  .gr-dept td{background:#E8F1F1;font-weight:700;text-align:right;color:var(--brand,#0E6E6E);}
+  .gr-num{width:56px;padding:4px;border:1px solid #CBD5E1;border-radius:6px;text-align:center;font:inherit;}
+  .gr-btn{width:40px;height:32px;border-radius:8px;border:1px solid #9FD3B0;background:#EEF7F0;color:#1C8A5E;font-weight:700;cursor:pointer;}
+  .gr-btn.bad{border-color:#F3B8B1;background:#FDE8E6;color:#B42318;}
+  .gr-na{color:#9AA3AE;}
+  .gr-wrap{max-height:75vh;overflow:auto;}
   .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;}
   .tbl-scroll table{min-width:100%;}
   @media print{ .tbl-scroll{overflow:visible;} }
@@ -2606,11 +2618,63 @@ function onFinancialField(key, val){
   state.visit.financials = {...(state.visit.financials||{}), [key]: val};
   scheduleSave();
 }
+
+/* ===== البنود العامة: جدول واحد لبنود بتتكرر في كل قسم. نفس البنود الأصلية (مفيش بيانات جديدة) ===== */
+const GENERAL_ROUND_COLS = [
+  {t:'إجمالي عدد التمريض المتواجدين بالقسم', s:'التمريض', k:'num'},
+  {t:'مطابق للروستر', s:'مطابق للروستر', k:'c'},
+  {t:'عدد أفراد الأمن المتواجدين بالقسم', s:'الأمن', k:'num'},
+  {t:'الطبيب المكلف متواجد بالزي الرسمي للقيام بمهام العمل', s:'الطبيب متواجد', k:'c'},
+  {t:'التزام جميع العاملين بارتداء الزي الموحد', s:'الزي', k:'c'},
+  {t:'الأرضيات والطرقات نظيفة', s:'الأرضيات', k:'c'},
+  {t:'الحوائط والأسقف نظيفة', s:'الحوائط', k:'c'},
+  {t:'لا توجد مخلفات أو قمامة حول المبنى من الداخل أو الخارج', s:'بدون مخلفات', k:'c'},
+  {t:'جميع النوافذ عليها سلك معدني', s:'سلك النوافذ', k:'c'},
+  {t:'لا توجد حيوانات ضالة', s:'بدون حيوانات', k:'c'}
+];
+function generalRoundRows(){
+  const out=[];
+  deptStatsAll().forEach(d=>{
+    (d.areaIdxs||[]).forEach(a=>{
+      const keys={}; let any=false;
+      orderedAreaEntryIdxs(a).forEach(k=>{ const e=DATA.entries[k]; if(!e) return;
+        GENERAL_ROUND_COLS.forEach((c,ci)=>{ if(keys[ci]==null && e[1]===c.k && e[2]===c.t){ keys[ci]=k; any=true; } }); });
+      if(any) out.push({dept:d.name, area:a, keys});
+    });
+  });
+  return out;
+}
+function grToggle(key){ onToggleCheckboxNegative(String(key)); }
+function renderGeneralRound(){
+  const rows=generalRoundRows();
+  if(!rows.length) return `<div class="card"><h2 class="page-title brand">البنود العامة</h2><p class="p-muted">اختر المستشفى من «بيانات الزيارة» الأول.</p></div>`;
+  let lastDept=null;
+  const body=rows.map(r=>{
+    const head = r.dept!==lastDept ? `<tr class="gr-dept"><td colspan="${GENERAL_ROUND_COLS.length+1}">${esc(r.dept)}</td></tr>` : '';
+    lastDept=r.dept;
+    const cells=GENERAL_ROUND_COLS.map((c,ci)=>{
+      const k=r.keys[ci]; if(k==null) return '<td class="gr-na">—</td>';
+      const resp=state.responses[k]||{};
+      if(c.k==='num') return `<td><input class="gr-num" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${esc(resp.text||'')}" oninput="onNoteText('${k}', this.value)" /></td>`;
+      const bad=!!resp.flaggedNegative;
+      return `<td><button type="button" class="gr-btn ${bad?'bad':''}" onclick="grToggle(${k})" title="${esc(c.t)}">${bad?'✗':'✓'}</button></td>`;
+    }).join('');
+    return head+`<tr><th class="gr-area">${esc((DATA.areas[r.area]||{}).n||'')}</th>${cells}</tr>`;
+  }).join('');
+  return `<div class="card">
+    <h2 class="page-title brand">البنود العامة</h2>
+    <p class="p-muted" style="margin-top:-6px;">نفس البنود الموجودة داخل كل قسم. اضغط ✓ لتسجيل سلبية.</p>
+    <div class="tbl-scroll gr-wrap"><table class="gr-table">
+      <thead><tr><th class="gr-area">القسم</th>${GENERAL_ROUND_COLS.map(c=>`<th title="${esc(c.t)}">${esc(c.s)}</th>`).join('')}</tr></thead>
+      <tbody>${body}</tbody></table></div>
+  </div>`;
+}
 function renderTopBar(){
   const overall = overallStats();
   const tabs = [
     ["setup","بيانات الزيارة"],
     ["general_requirements","البيانات التعريفية"],
+    ["general_round","البنود العامة"],
     ["checklist","البنود"],
     ["indicators","📊 المؤشرات"],
     ["dashboard","لوحة النتائج"],
@@ -7017,6 +7081,7 @@ function render(){
   let body = "";
   if(state.view==="setup") body = renderSetup();
   else if(state.view==="general_requirements") body = renderGeneralRequirements();
+  else if(state.view==="general_round") body = renderGeneralRound();
   else if(state.view==="checklist") body = renderChecklist();
   else if(state.view==="indicators") body = renderIndicatorsPage();
   else if(state.view==="dashboard") body = renderDashboard();
@@ -7797,7 +7862,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-24.1";
+var APP_BUILD = "2026-12-26.1";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
