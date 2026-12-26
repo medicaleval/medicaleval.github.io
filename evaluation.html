@@ -5973,6 +5973,22 @@ function renderGroupedEntries(pairs){
       return renderGroupedEntries(rest.map(p=>p.grBlock?{grHtml:block}:p));
     }
   }
+  if(!renderGroupedEntries._mf){
+    const hi = pairs.findIndex(p=>p.entry && p.entry[1]==='h' && /^الملف الطبي/.test(String(p.entry[2]).trim()));
+    if(hi>=0){
+      let j=hi+1; while(j<pairs.length && pairs[j].entry && pairs[j].entry[1]==='c') j++;
+      const grp = pairs.slice(hi+1,j);
+      if(grp.length>=3){
+        renderGroupedEntries._mf = true;
+        let inner=''; try{ inner = renderGroupedEntries(grp); } finally { renderGroupedEntries._mf = false; }
+        const neg = grp.filter(p=>(state.responses[p.key]||{}).flaggedNegative).length;
+        const id = 'mf'+pairs[hi].key;
+        const block = `<details class="gr-collapse" ${GR_OPEN[id]?'open':''} ontoggle="GR_OPEN['${id}']=this.open"><summary><span>${esc(pairs[hi].entry[2])}</span>${neg?`<span class="gr-neg">${neg} سلبية</span>`:''}<span class="gr-arrow">▾</span></summary><div class="gr-inner">${inner}</div></details>`;
+        renderGroupedEntries._mf = true;
+        try{ return renderGroupedEntries(pairs.slice(0,hi).concat([{grHtml:block}], pairs.slice(j))); } finally { renderGroupedEntries._mf = false; }
+      }
+    }
+  }
   let html = "";
   let inGroup = false;
   let svcOpen = null; // بنود الخدمات الإضافية (entry[12]) بتتجمع في بلوك ملوّن زي خدمات الأشعة
@@ -7936,7 +7952,7 @@ function closeInstructions(){
    UPDATE_CHECK_URL: رابط version.json الكامل على البوابة — بيستخدم لما الملف يتفتح كملف متحمّل على الجهاز.
    لما الملف يتفتح من البوابة نفسها بنستخدم المسار النسبي، فنقل البوابة لسيرفر الوزارة مش محتاج تعديل هنا
    (إلا تحديث UPDATE_CHECK_URL للنسخ المتحمّلة). أي خطأ = صمت تام. */
-var APP_BUILD = "2026-12-26.8";
+var APP_BUILD = "2026-12-26.9";
 var UPDATE_CHECK_URL = "https://medicaleval.github.io/version.json";
 (function(){
   /* مقارنة رقم البناء كأرقام مش كنص: "2026-11-02.10" أحدث من "2026-11-02.2"، و"2026-11-02" = "2026-11-02.1" */
