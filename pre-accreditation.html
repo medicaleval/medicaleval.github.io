@@ -294,5 +294,9 @@ $('dSave').onclick=function(){doExport();$('dlg').hidden=true};
 $('dNew').onclick=function(){var b=this;if(!b.dataset.c){b.dataset.c=1;b.textContent='اضغط تاني: هيتمسح الشغل';return}D.files={};D.gahar={};D.team={};D.dirty=0;POL.forEach(function(p){D.pol[p[0]]={v:p[2],s:+(p[3]||0),t:''}});if(storeOK){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}$('fSave').classList.remove('dirty');$('dlg').hidden=true;ftbl();glist();plist()};
 })();
 </script>
+<script data-goatcounter="https://medicaleval.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>(function(){var done=0;function ev(){if(done)return;done=1;try{var k='accrUsedEv',d=new Date().toDateString();if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}catch(e){}var t=function(){if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'pre-accreditation-used',title:'استخدام مراجعة ما قبل الاعتماد',event:true});else setTimeout(t,1500)};t()}
+document.addEventListener('click',function(e){if(e.target.closest('.ck,.st button,#fSave,#bSave,#cpF,#cpG,#cpP,#cpQ,#cpA'))ev()},true);
+document.addEventListener('input',function(e){if(e.target.closest('textarea,input'))ev()},true)})();</script>
 </body>
 </html>
