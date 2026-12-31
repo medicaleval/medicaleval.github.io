@@ -64,6 +64,9 @@ td.c{text-align:center;vertical-align:middle}
 .gi textarea{grid-column:1/-1;width:100%;min-height:40px;border:1px solid var(--line);border-radius:6px;padding:5px;font-size:14px;display:none}
 .gi.need textarea{display:block}
 .ar{font-weight:800;color:#fff;background:var(--pri);margin:16px 0 8px;padding:8px 12px;border-radius:8px;border-right:6px solid var(--gold)}
+.gn{background:var(--card);border:2px solid var(--gold);border-radius:10px;padding:10px 12px;margin-top:12px}
+.gn b{color:var(--pri)}
+.gn textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px;font-size:15px;resize:vertical}
 .qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
 .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .q h3{margin:0 0 6px;font-size:16px;color:var(--pri)}
@@ -122,6 +125,7 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:10px;paddi
 <div class="tip" style="margin:4px 0 8px">راجع <b>5 ملفات</b> لمرضى محجوزين حاليًا في كل قسم. العيّنة بتوضّح إذا كان النقص متكرر في القسم كله ولا في ملف واحد.</div>
 <p class="leg">كل سطر ملف مريض. اضغط على الخانة: ✓ مكتمل ← ✗ ناقص ← — لا ينطبق ← فاضي.</p>
 <div class="scroll" id="fscroll"><table id="ftbl"></table></div>
+<div class="gn"><b>ملاحظات عامة على القسم</b><textarea id="gnF" placeholder="أي ملاحظة ليس لها بند..."></textarea></div>
 <div class="bar" style="margin-top:12px"><button class="btn g" id="cpF">نسخ رسالة القسم</button><button class="btn" id="cpA">نسخ ملخص اليوم</button></div>
 <pre id="pvF" hidden></pre>
 </section>
@@ -131,6 +135,7 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:10px;paddi
 <div class="sum" id="gsum"></div>
 <p class="leg">بنود عليها معيار جهار من ملف التقييم الدوري. ✓ مطابق، ✗ غير مطابق، — لا ينطبق.</p>
 <div id="glist"></div>
+<div class="gn"><b>ملاحظات عامة على القسم</b><textarea id="gnG" placeholder="أي ملاحظة ليس لها بند..."></textarea></div>
 <div class="bar" style="margin-top:12px"><button class="btn g" id="cpG">نسخ رسالة القسم</button></div>
 <pre id="pvG" hidden></pre>
 </section>
@@ -181,9 +186,10 @@ var SYM=['','✓','✗','—'];
 var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var KEY='accrFollowup_v1',storeOK=true;
-var D={me:'',files:{},gahar:{},pol:{},team:{},updated:''};
+var D={me:'',files:{},gahar:{},pol:{},team:{},gn:{},updated:''};
 try{localStorage.setItem('_t','1');if(localStorage.getItem('_t')!=='1')throw 0;var raw=localStorage.getItem(KEY);if(raw)D=Object.assign(D,JSON.parse(raw))}catch(e){storeOK=false;$('warn').hidden=false}
 if(D.fv!==2){Object.keys(D.files||{}).forEach(function(dn){if(dn==='العمليات'||dn==='الاستقبال والطوارئ')return;(D.files[dn]||[]).forEach(function(f){var o=f.fm||{},n={};Object.keys(o).forEach(function(k){var j=+k;if(j<11)n[j]=o[k];else if(j>11)n[j-1]=o[k]});f.fm=n})});D.fv=2}
+if(!D.gn)D.gn={};
 POL.forEach(function(p){if(!D.pol[p[0]])D.pol[p[0]]={v:p[2],s:+(p[3]||0),t:''}});
 function now(){var d=new Date();return d.toLocaleDateString('ar-EG')+' '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 var st;function save(){D.updated=now();D.dirty=1;$('fSave').classList.add('dirty');if(storeOK){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}$('saved').textContent='آخر حفظ: '+D.updated}
@@ -242,6 +248,7 @@ function deptMsg(dn){
   if(fmiss.length)L.push('النماذج غير الموجودة:\n'+fmiss.join('\n'));
   var nt=F.filter(function(f){return (f.note||'').trim()}).map(function(f){return '- '+(f.id||('ملف '+(F.indexOf(f)+1)))+': '+f.note.trim()});if(nt.length)L.push('ملاحظات الحالات:\n'+nt.join('\n'))}
  if(GAHAR[dn]){var g=GAHAR[dn].map(function(it,i){var x=D.gahar[gk(dn,i)];return x&&x.s==2?'- '+it[1]+(x.n?' — '+x.n:''):null}).filter(Boolean);if(g.length)L.push('بنود معايير الاعتماد غير المطابقة:\n'+g.join('\n'))}
+ var gnt=(D.gn[dn]||'').trim();if(gnt)L.push('ملاحظات عامة:\n'+gnt);
  if(!L.length)return '';
  return '📍 '+dn+' — '+today()+'\n\n'+L.join('\n\n')+'\n\nالمطلوب: استكمال ما سبق قبل زيارة الاعتماد\nالمسئول: رئيس القسم\nموعد التنفيذ: قبل ...';
 }
@@ -255,13 +262,13 @@ $('cpA').onclick=function(){var t=allMsg();show('pvF',t);copy(t)};
 $('cpG').onclick=function(){var t=deptMsg(GD[+$('gd').value]);show('pvG',t||'لا توجد ملاحظات مسجلة لهذا القسم.');if(t)copy(t)};
 $('cpP').onclick=function(){var t=polMsg();show('pvP',t);copy(t)};
 // ===== save / import / team =====
-function snapshot(){return {type:'accrFollowup',v:1,me:D.me,updated:D.updated||now(),files:D.files,gahar:D.gahar,pol:D.pol}}
+function snapshot(){return {type:'accrFollowup',v:1,me:D.me,updated:D.updated||now(),files:D.files,gahar:D.gahar,pol:D.pol,gn:D.gn}}
 function doExport(){save();D.dirty=0;D.exported=now();if(storeOK){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}$('fSave').classList.remove('dirty');var s=snapshot(),b=new Blob([JSON.stringify(s)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='مراجعة-ما-قبل-الاعتماد-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast('اتحفظت نسخة في التنزيلات')}
 $('bSave').onclick=doExport;$('fSave').onclick=doExport;
 $('bImp').onclick=function(){$('fImp').click()};
 $('fImp').onchange=function(){var fs=[].slice.call(this.files),n=0;fs.forEach(function(f){var r=new FileReader();r.onload=function(){try{var s=JSON.parse(r.result);if(s.type!=='accrFollowup')throw 0;
- D.files=s.files||{};D.gahar=s.gahar||{};D.pol=Object.assign(D.pol,s.pol||{});toast('اترجعت النسخة');
- save();ftbl();glist();plist()}catch(e){toast('الملف ده مش ملف متابعة')}};r.readAsText(f)});this.value=''};
+ D.files=s.files||{};D.gahar=s.gahar||{};D.gn=s.gn||{};D.pol=Object.assign(D.pol,s.pol||{});toast('اترجعت النسخة');
+ save();ftbl();glist();plist();gnSync()}catch(e){toast('الملف ده مش ملف متابعة')}};r.readAsText(f)});this.value=''};
 function bubble(el,txt){if(!el||!el.offsetParent)return;var r=el.getBoundingClientRect(),b=document.createElement('div');b.className='bub';b.textContent=txt;b.style.top=(window.scrollY+r.bottom+10)+'px';b.style.right=(document.documentElement.clientWidth-r.right)+'px';document.body.appendChild(b);setTimeout(function(){b.classList.add('out');setTimeout(function(){b.remove()},500)},4000)}
 var gShown=0;document.querySelector('#tabs button[data-t=gahar]').addEventListener('click',function(){if(!gShown){gShown=1;setTimeout(function(){bubble($('gd'),'انتقل إلى الأقسام')},150)}});
 var Q=[['إزاي بتتأكد من هوية المريض؟','بمعرّفين اثنين: {ids}، قبل أي دواء أو تحليل أو إجراء. رقم السرير مش معرّف.'],
@@ -289,12 +296,17 @@ function qlist(){$('qlist').innerHTML=Q.map(function(q){return '<div class="q"><
 $('qlist').addEventListener('click',function(e){var q=e.target.closest('.q');if(q&&$('qs').classList.contains('hideA'))q.classList.toggle('show')});
 $('train').onclick=function(){var on=$('qs').classList.toggle('hideA');document.querySelectorAll('.q.show').forEach(function(x){x.classList.remove('show')});this.textContent=on?'إظهار كل الإجابات':'وضع التدريب: إخفاء الإجابات'};
 $('cpQ').onclick=function(){copy('أسئلة فريق الاعتماد المتوقعة للأطباء — '+QD[+$('qd').value]+'\n\n'+Q.map(function(q,i){return (i+1)+'- '+q[0]+'\n'+qfill(q[1],0)}).join('\n\n'))};
-ftbl();glist();plist();qlist();
+function gnSync(){$('gnF').value=D.gn[REC_DEPTS[+$('fd').value]]||'';$('gnG').value=D.gn[GD[+$('gd').value]]||''}
+$('gnF').addEventListener('input',function(){D.gn[REC_DEPTS[+$('fd').value]]=this.value;save()});
+$('gnG').addEventListener('input',function(){D.gn[GD[+$('gd').value]]=this.value;save()});
+$('fd').addEventListener('change',gnSync);$('gd').addEventListener('change',gnSync);
+document.querySelectorAll('#tabs button').forEach(function(b){b.addEventListener('click',gnSync)});
+ftbl();glist();plist();qlist();gnSync();
 if(D.dirty){$('fSave').classList.add('dirty');$('dlgT').textContent='آخر تعديل: '+(D.updated||'')+(D.exported?' — آخر نسخة محفوظة: '+D.exported:'');$('dlg').hidden=false}
 else setTimeout(function(){bubble($('fd'),'اضغط للتنقل بين الأقسام')},500);
 $('dKeep').onclick=function(){$('dlg').hidden=true;setTimeout(function(){bubble($('fd'),'اضغط للتنقل بين الأقسام')},300)};
 $('dSave').onclick=function(){doExport();$('dlg').hidden=true};
-$('dNew').onclick=function(){var b=this;if(!b.dataset.c){b.dataset.c=1;b.textContent='اضغط تاني: هيتمسح الشغل';return}D.files={};D.gahar={};D.team={};D.dirty=0;POL.forEach(function(p){D.pol[p[0]]={v:p[2],s:+(p[3]||0),t:''}});if(storeOK){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}$('fSave').classList.remove('dirty');$('dlg').hidden=true;ftbl();glist();plist()};
+$('dNew').onclick=function(){var b=this;if(!b.dataset.c){b.dataset.c=1;b.textContent='اضغط تاني: هيتمسح الشغل';return}D.files={};D.gahar={};D.team={};D.gn={};D.dirty=0;POL.forEach(function(p){D.pol[p[0]]={v:p[2],s:+(p[3]||0),t:''}});if(storeOK){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}$('fSave').classList.remove('dirty');$('dlg').hidden=true;ftbl();glist();plist();gnSync()};
 })();
 </script>
 <script data-goatcounter="https://medicaleval.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
